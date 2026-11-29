@@ -1,0 +1,790 @@
+{
+    "actualizado_en": "2026-11-29T14:59:33+01:00",
+    "total": 37,
+    "productos": [
+        {
+            "id": 37,
+            "nombre": "IMAGINATION",
+            "descripcion": "Imagination de Louis Vuitton es una fragancia masculina cítrica aromática lanzada en 2021 y creada por el perfumista Jacques Cavallier Belletrud. Combina cítricos luminosos con notas especiadas de jengibre y canela, sobre un fondo sofisticado de té negro, ambroxan, maderas e incienso. Un aroma fresco, elegante y moderno, ideal para quienes buscan transmitir distinción y confianza.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1792201126_9f67747f.jpg",
+            "imagen_acordes": "img/acordes_37_1792201144.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 36,
+            "nombre": "COCO MADMOISELLE ",
+            "descripcion": "Coco Mademoiselle de Chanel es una fragancia femenina oriental floral lanzada en 2001 y creada por el perfumista Jacques Polge. Combina la frescura cítrica de la naranja, la mandarina y la bergamota con un corazón floral elegante y un fondo cálido de pachulí, vainilla y almizcle blanco. Sofisticada, sensual y moderna, es ideal para mujeres que desean transmitir elegancia y personalidad.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [
+                "cítrico",
+                "amaderado",
+                "pachulí",
+                "dulce",
+                "floral blanco",
+                "rosas"
+            ],
+            "imagen": "img/p_1791852894_4aaa47aa.png",
+            "imagen_acordes": "img/acordes_36_1792201240.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 35,
+            "nombre": "ISSEY MIYAKE",
+            "descripcion": "L’Eau d’Issey Pour Homme de Issey Miyake es una fragancia masculina amaderada acuática lanzada en 1994 y creada por el perfumista Jacques Cavallier Belletrud. Combina la frescura cítrica del yuzu y el limón con matices aromáticos, especiados y florales, sobre un fondo elegante de maderas, vetiver, almizcle y ámbar. Un aroma fresco, sofisticado y atemporal, ideal para quienes buscan distinción y versatilidad.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1791852718_4896cec2.png",
+            "imagen_acordes": "img/acordes_35_1791860679.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 34,
+            "nombre": "STARWALKER",
+            "descripcion": "Starwalker de Montblanc es una fragancia masculina amaderada especiada lanzada en 2005 y creada por el perfumista Michel Almairac. Combina la frescura cítrica de la bergamota y la mandarina con notas limpias de bambú, almizcle blanco y maderas elegantes. Su fondo especiado y ambarado aporta calidez y personalidad, ideal para hombres que buscan un aroma fresco, discreto y sofisticado.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1791852500_67566982.png",
+            "imagen_acordes": "img/acordes_34_1791860814.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 33,
+            "nombre": "GOOD GIRL ",
+            "descripcion": "Good Girl de Carolina Herrera es una fragancia femenina oriental floral lanzada en 2016 que combina la intensidad del café y la almendra con un corazón de flores blancas y un fondo cálido de vainilla, cacao y haba tonka. Sensual, elegante y sofisticada, es ideal para mujeres que desean destacar con un aroma envolvente y cautivador.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1791852313_433f993c.png",
+            "imagen_acordes": "img/acordes_33_1791860842.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 32,
+            "nombre": "CLOUD ARIANA",
+            "descripcion": "Cloud de Ariana Grande es una fragancia femenina lanzada en 2018 que combina notas frutales y aromáticas con un corazón cremoso de coco, crema batida, praliné y orquídea de vainilla. Su fondo de almizcle y maderas aporta calidez y suavidad, creando un aroma dulce, acogedor y moderno, ideal para quienes buscan una esencia delicada y envolvente.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1791852106_ebc34f3a.png",
+            "imagen_acordes": "img/acordes_32_1791863371.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 31,
+            "nombre": "INVICTUS ELIXIR",
+            "descripcion": "Invictus Elixir de Rabanne es una fragancia masculina intensa y sofisticada que combina un acorde mineral salado con la frescura aromática del ciprés y la dulzura envolvente del caviar de vainilla. Su perfil contrastante crea un aroma moderno, cálido y seductor, ideal para quienes buscan destacar con carácter y personalidad.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1791851880_2ac251e2.png",
+            "imagen_acordes": "img/acordes_31_1791863283.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 30,
+            "nombre": "VALENTINO INTENSE",
+            "descripcion": "Valentino Uomo Born in Roma Intense de Valentino es una fragancia masculina lanzada en 2023 que combina la dulzura envolvente de la vainilla con la elegancia aromática de la lavanda y el carácter terroso del vetiver. Una esencia intensa, sensual y sofisticada, ideal para hombres que buscan destacar con un aroma moderno y cautivador.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1791851636_dccd2ffa.png",
+            "imagen_acordes": "img/acordes_30_1791860881.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 29,
+            "nombre": "ONE MILLON LUCKY",
+            "descripcion": "One Million Lucky de Rabanne es una fragancia masculina lanzada en 2018 que combina notas frutales y frescas con acordes dulces de avellana y miel, sobre una base amaderada y terrosa. Creada por la perfumista Natalie Gracia-Cetto, ofrece un aroma moderno, seductor y distintivo, ideal para hombres que desean destacar con estilo y personalidad.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1791851282_e06c4ab7.png",
+            "imagen_acordes": "img/acordes_29_1791860781.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 28,
+            "nombre": "LA BOMBA",
+            "descripcion": "La Bomba de Carolina Herrera es una fragancia oriental floral lanzada en 2025 que celebra la feminidad, la sensualidad y la energía. Su combinación de frutas tropicales, flores exuberantes y un fondo cálido de vainilla, pachulí y haba tonka crea un aroma llamativo, sofisticado y envolvente, ideal para mujeres que desean destacar con confianza y personalidad.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1791851040_ccef4740.png",
+            "imagen_acordes": "img/acordes_28_1791860645.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 27,
+            "nombre": "BON BON",
+            "descripcion": "Bon Bon de Armaf es una fragancia unisex lanzada en 2026 que combina frescas notas cítricas y frutales con delicados acordes florales, matices marinos y un fondo dulce de almizcle y sándalo. Una composición moderna, alegre y envolvente, ideal para quienes buscan un aroma fresco, frutal y gourmand.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1791850737_c9636e51.png",
+            "imagen_acordes": "img/acordes_27_1791863416.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 26,
+            "nombre": "CLUB DE NUIT PRECIEUX",
+            "descripcion": "Club de Nuit Precieux I de Armaf es una fragancia unisex oriental amaderada lanzada en 2024. Combina notas frutales y cítricas de piña, limón y pera con acordes especiados, un corazón elegante de maderas y musgo de roble, y un fondo cálido de ámbar, cuero, vainilla y almizcle blanco. Una esencia sofisticada, intensa y envolvente para quienes desean destacar con personalidad.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1791850509_b7df921a.png",
+            "imagen_acordes": "img/acordes_26_1791859424.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 25,
+            "nombre": "ALLURE HOME SPORT",
+            "descripcion": "Allure Homme Sport de Chanel es una fragancia masculina Amaderada Especiada, fresca y elegante, que combina cítricos y notas marinas con pimienta, cedro, vainilla y haba tonka.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1790467909_d80d4f1a.png",
+            "imagen_acordes": "img/acordes_25_1791863450.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 24,
+            "nombre": "THANK U NEXT",
+            "descripcion": "Thank U, Next de Ariana Grande es una fragancia femenina Floral Frutal Gourmand, dulce y cremosa, que combina frambuesa y pera con coco, rosa, macarrones dulces y almizcle.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1790467490_bf40d78a.png",
+            "imagen_acordes": "img/acordes_24_1791863480.png",
+            "agotado": false,
+            "destacado": true
+        },
+        {
+            "id": 23,
+            "nombre": "YUM BOUJEE MARCHMALLOW| 81",
+            "descripcion": "Yum Boujee Marshmallow | 81 de Kayali es una fragancia femenina Floral Frutal Gourmand, dulce y cremosa, con una deliciosa combinación de frutos rojos, malvavisco, vainilla y crema batida.",
+            "categoria": "Nicho",
+            "categoria_slug": "nicho",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1790466940_3b141129.png",
+            "imagen_acordes": "img/acordes_23_1791863527.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 22,
+            "nombre": "MALLOW MADNESS",
+            "descripcion": "Mallow Maddnes de Lattafa es una fragancia femenina Floral Frutal Gourmand, dulce y cremosa, que combina frutos rojos con malvavisco, crema batida y vainilla.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1790466456_7c296c80.jpg",
+            "imagen_acordes": "img/acordes_22_1791863562.png",
+            "agotado": false,
+            "destacado": true
+        },
+        {
+            "id": 21,
+            "nombre": "BERRY ON TOP",
+            "descripcion": "Berry On Top de Lattafa es una fragancia femenina Floral Frutal Gourmand, dulce y cremosa, con un delicioso protagonismo de fresa, mermelada y vainilla.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1790466254_835e9c97.png",
+            "imagen_acordes": "img/acordes_21_1791863592.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 20,
+            "nombre": "SUMMER HAMMER",
+            "descripcion": "Summer Hammer de Lorenzo Pazzaglia es una fragancia unisex tropical, fresca y vibrante que combina mango, piña, coco y ron blanco con un corazón cremoso de leche de coco y notas marinas. Un perfume exótico, alegre y de gran presencia.",
+            "categoria": "Nicho",
+            "categoria_slug": "nicho",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786288619_90096762.jpg",
+            "imagen_acordes": "img/acordes_20_1791905333.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 19,
+            "nombre": "9 PM NIGHT OUT",
+            "descripcion": "9 PM Night Out de Afnan es una fragancia intensa, moderna y seductora, con una combinación de frutas frescas, notas aromáticas y un fondo cálido de vainilla, ámbar y maderas. Ideal para destacar durante la noche.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786288385_4cdefd6e.jpg",
+            "imagen_acordes": "img/acordes_19_1791863688.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 18,
+            "nombre": "OLYMPÉA",
+            "descripcion": "Olympéa de Rabanne es una fragancia femenina oriental floral que combina la frescura del jazmín de agua y la mandarina verde con una sensual mezcla de vainilla y sal. Su fondo de ámbar gris, madera de cachemira y sándalo aporta calidez, elegancia y una estela sofisticada.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786288013_958ed8f1.jpg",
+            "imagen_acordes": "img/acordes_18_1791863718.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 17,
+            "nombre": "MALEKA",
+            "descripcion": "Maleka de Armaf es una fragancia elegante y luminosa que combina la jugosidad del lichi con la suavidad empolvada del lirio y un fondo cremoso de praliné y sándalo. Un perfume moderno, sofisticado y versátil que destaca por su feminidad refinada y excelente rendimiento.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786286548_55c1d6ff.png",
+            "imagen_acordes": "img/acordes_17_1791863749.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 16,
+            "nombre": "OUD MARACUJA",
+            "descripcion": "Oud Maracujá de Maison Crivelli es una fragancia de nicho extraordinaria que fusiona la intensidad del oud con la frescura exótica del maracuyá. Un perfume sofisticado, potente y profundamente adictivo que redefine el lujo contemporáneo.",
+            "categoria": "Nicho",
+            "categoria_slug": "nicho",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786675731_e446a861.png",
+            "imagen_acordes": "img/acordes_16_1791863784.png",
+            "agotado": false,
+            "destacado": true
+        },
+        {
+            "id": 15,
+            "nombre": "NITRO RED",
+            "descripcion": "Nitro Red de Dumont Paris es una fragancia moderna, fresca y extremadamente adictiva que destaca por su inconfundible acorde de sandía, combinado con notas frutales, maderas y ámbar. Un perfume versátil con excelente rendimiento que ha conquistado a los amantes de la perfumería por su aroma único y llamativo.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786286850_addfe6c8.png",
+            "imagen_acordes": "img/acordes_15_1791863814.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 14,
+            "nombre": "AVENTUS",
+            "descripcion": "Aventus de Creed es una de las fragancias de nicho más icónicas del mundo. Su combinación de piña jugosa, maderas ahumadas y almizcle crea un aroma elegante, masculino y sofisticado, reconocido por su excelente rendimiento y su carácter exclusivo.",
+            "categoria": "Nicho",
+            "categoria_slug": "nicho",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1785945107_961e7c83.png",
+            "imagen_acordes": "img/acordes_14_1791863844.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 13,
+            "nombre": "EMIR KORBAJ",
+            "descripcion": "Emir de Korbaj es una fragancia unisex fresca y sofisticada que combina cítricos mediterráneos, un corazón afrutado y una base cálida de vainilla, almizcle blanco y ámbar. Un aroma limpio, elegante y versátil para acompañarte en cualquier ocasión.",
+            "categoria": "Nicho",
+            "categoria_slug": "nicho",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1785943777_1533b39d.jpg",
+            "imagen_acordes": "img/acordes_13_1791863877.png",
+            "agotado": false,
+            "destacado": true
+        },
+        {
+            "id": 12,
+            "nombre": "KHAMRAH QAWA",
+            "descripcion": "Khamrah Qahwa de Lattafa es una fragancia árabe intensa y sofisticada que combina café recién preparado, especias cálidas, vainilla cremosa y maderas orientales. Un perfume envolvente y adictivo con una excelente duración y una estela inolvidable.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786676094_e60455fb.png",
+            "imagen_acordes": "img/acordes_12_1791863910.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 11,
+            "nombre": "ALTHAÏR DE MARLY",
+            "descripcion": "Althaïr de Parfums de Marly es una fragancia de lujo que reinventa la vainilla con una elegancia excepcional. Su mezcla de especias cálidas, vainilla bourbon cremosa y maderas nobles crea un aroma sofisticado, envolvente y altamente adictivo, ideal para quienes buscan exclusividad y distinción.",
+            "categoria": "Nicho",
+            "categoria_slug": "nicho",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786676164_42042310.png",
+            "imagen_acordes": "img/acordes_11_1791863936.png",
+            "agotado": false,
+            "destacado": true
+        },
+        {
+            "id": 10,
+            "nombre": "SOLO",
+            "descripcion": "Fragancia masculina elegante y versátil que combina frescura cítrica con un corazón aromático y un fondo amaderado. Ideal para hombres que buscan un aroma sofisticado para el día a día.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786287456_11f247d9.png",
+            "imagen_acordes": "img/acordes_10_1791863974.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 9,
+            "nombre": "YARA ELIXIR",
+            "descripcion": "Una fragancia árabe femenina, dulce y sofisticada que envuelve con acordes frutales, flores delicadas y una cremosa base de vainilla y ámbar, dejando una estela elegante y adictiva.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1785942533_4e328588.jpg",
+            "imagen_acordes": "img/acordes_9_1791864011.png",
+            "agotado": false,
+            "destacado": true
+        },
+        {
+            "id": 8,
+            "nombre": "SAUVAGE DIOR",
+            "descripcion": "Una fragancia fresca, sofisticada y magnética que combina cítricos vibrantes con maderas elegantes para proyectar seguridad, carácter y distinción durante todo el día.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1785944839_48da0de6.jpg",
+            "imagen_acordes": "img/acordes_8_1791864046.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 7,
+            "nombre": "SILVER MOUNTAIN WATER",
+            "descripcion": "Una fragancia fresca, limpia y refinada que combina cítricos luminosos, té verde y almizcles suaves para ofrecer una sensación de elegancia natural y exclusividad.",
+            "categoria": "Nicho",
+            "categoria_slug": "nicho",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786676740_b84c7b36.png",
+            "imagen_acordes": "img/acordes_7_1791864184.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 6,
+            "nombre": "YSL Y EDP",
+            "descripcion": "Frescura sofisticada y moderna.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786287023_0a1eb3b5.png",
+            "imagen_acordes": "img/acordes_6_1791864223.png",
+            "agotado": true,
+            "destacado": false
+        },
+        {
+            "id": 5,
+            "nombre": "CLUB DE NUIT INTENSE MAN",
+            "descripcion": "Una fragancia intensa, elegante y extremadamente masculina que combina cítricos vibrantes, frutas frescas y maderas ahumadas para ofrecer una presencia poderosa y sofisticada.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1785942364_16dd24ef.jpg",
+            "imagen_acordes": "img/acordes_5_1791864252.png",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 4,
+            "nombre": "MANDARIN SKY",
+            "descripcion": "Armaf Odyssey Mandarin Sky es un perfume masculino vibrante y seductor que fusiona la frescura chispeante de la mandarina con la calidez adictiva del caramelo y el haba tonka.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786287238_8008ad93.png",
+            "imagen_acordes": "img/acordes_4_1791864280.png",
+            "agotado": false,
+            "destacado": true
+        },
+        {
+            "id": 3,
+            "nombre": "XERJOFF NAXOS",
+            "descripcion": "Ícono nicho de la perfumería italiana.",
+            "categoria": "Nicho",
+            "categoria_slug": "nicho",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786676923_8c41c369.png",
+            "imagen_acordes": "img/acordes_3_1791864310.png",
+            "agotado": true,
+            "destacado": true
+        },
+        {
+            "id": 2,
+            "nombre": "COCKIE CRAVE",
+            "descripcion": "Cookie Crave recrea el antojo más dulce: abre con un acorde cremoso de mantequilla y cacao, se vuelve lácteo y goloso con galleta azucarada y leche, y se posa en una estela suave de vainilla, crema batida y sándalo. Un gourmand pulcro y reconfortante para el día a día, planes informales y tardes relajadas.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786286723_de529359.png",
+            "imagen_acordes": "img/acordes_2_1791864337.png",
+            "agotado": false,
+            "destacado": true
+        },
+        {
+            "id": 1,
+            "nombre": "AFNAN 9PM",
+            "descripcion": "Una fragancia oriental dulce, seductora y duradera.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1786675921_f94a1332.png",
+            "imagen_acordes": "img/acordes_1_1791864371.png",
+            "agotado": true,
+            "destacado": true
+        }
+    ]
+}
