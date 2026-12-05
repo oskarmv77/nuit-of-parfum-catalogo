@@ -80,9 +80,9 @@ img {
 }
 
 .header__logo {
-  height: 34px;
+  height: 50px;
   width: auto;
-  max-width: 150px;
+  max-width: 240px;
   object-fit: contain;
   display: block;
 }
@@ -697,8 +697,9 @@ img {
 }
 
 @media (max-width: 640px) {
-  .container {
-    width: 94%;
+  .header__brand {
+    padding: 6px 16px;
+    gap: 12px;
   }
 
   .header {
@@ -711,8 +712,8 @@ img {
   }
 
   .header__logo {
-    height: 28px;
-    max-width: 130px;
+    height: 40px;
+    max-width: 185px;
   }
 
   .main {
