@@ -422,6 +422,48 @@
     }
   }
 
+  function iniciarCarruselPromos() {
+    const slides = Array.from(document.querySelectorAll('.promo-slide'));
+    const dots = Array.from(document.querySelectorAll('.promo-dot'));
+    const prevBtn = document.getElementById('promoPrev');
+    const nextBtn = document.getElementById('promoNext');
+
+    if (slides.length <= 1) return;
+
+    let actual = 0;
+    let intervalo = null;
+
+    const mostrarSlide = (idx) => {
+      actual = (idx + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === actual));
+      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === actual));
+    };
+
+    const reiniciarAuto = () => {
+      clearInterval(intervalo);
+      intervalo = setInterval(() => mostrarSlide(actual + 1), 4500);
+    };
+
+    prevBtn?.addEventListener('click', () => {
+      mostrarSlide(actual - 1);
+      reiniciarAuto();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      mostrarSlide(actual + 1);
+      reiniciarAuto();
+    });
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        mostrarSlide(Number(dot.dataset.slide || 0));
+        reiniciarAuto();
+      });
+    });
+
+    reiniciarAuto();
+  }
+
   modalEl.addEventListener('click', (e) => {
     if (e.target === modalEl) modalEl.close();
   });
@@ -453,5 +495,6 @@
     actualizarVista();
   });
 
+  iniciarCarruselPromos();
   init();
 })();

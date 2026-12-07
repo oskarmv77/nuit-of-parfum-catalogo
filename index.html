@@ -35,6 +35,37 @@
     </div>
   </header>
 
+  <section class="promo-ticker" aria-label="Promociones especiales Nuit Perfumería">
+    <div class="container promo-ticker__inner">
+      <button class="promo-ticker__arrow" id="promoPrev" type="button" aria-label="Promoción anterior">&#8249;</button>
+
+      <div class="promo-ticker__viewport">
+        <div class="promo-ticker__track" id="promoTrack">
+          <div class="promo-slide is-active">
+            <span class="promo-slide__badge">PROMO ESPECIAL</span>
+            <p class="promo-slide__text">
+              Lleva <strong>3 fragancias por $90.000</strong> + <strong>1 obsequio</strong>
+            </p>
+          </div>
+
+          <div class="promo-slide">
+            <span class="promo-slide__badge">DUO NUIT</span>
+            <p class="promo-slide__text">
+              Lleva <strong>2 fragancias por $65.000</strong> · Combina tus favoritas
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="promo-ticker__dots" aria-hidden="true">
+        <button class="promo-dot is-active" type="button" data-slide="0"></button>
+        <button class="promo-dot" type="button" data-slide="1"></button>
+      </div>
+
+      <button class="promo-ticker__arrow" id="promoNext" type="button" aria-label="Siguiente promoción">&#8250;</button>
+    </div>
+  </section>
+
   <main class="container main">
     <section class="hero-strip" aria-label="Presentación del catálogo">
               
