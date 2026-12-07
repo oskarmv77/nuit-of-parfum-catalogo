@@ -1,6 +1,6 @@
 {
-    "actualizado_en": "2026-11-29T14:59:33+01:00",
-    "total": 37,
+    "actualizado_en": "2026-12-07T16:01:54+01:00",
+    "total": 32,
     "productos": [
         {
             "id": 37,
@@ -18,14 +18,14 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1792201126_9f67747f.jpg",
-            "imagen_acordes": "img/acordes_37_1792201144.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
         {
             "id": 36,
-            "nombre": "COCO MADMOISELLE ",
+            "nombre": "COCO MADMOISELLE",
             "descripcion": "Coco Mademoiselle de Chanel es una fragancia femenina oriental floral lanzada en 2001 y creada por el perfumista Jacques Polge. Combina la frescura cítrica de la naranja, la mandarina y la bergamota con un corazón floral elegante y un fondo cálido de pachulí, vainilla y almizcle blanco. Sofisticada, sensual y moderna, es ideal para mujeres que desean transmitir elegancia y personalidad.",
             "categoria": "Diseñador",
             "categoria_slug": "disenador",
@@ -38,16 +38,9 @@
                     "stock": null
                 }
             ],
-            "acordes": [
-                "cítrico",
-                "amaderado",
-                "pachulí",
-                "dulce",
-                "floral blanco",
-                "rosas"
-            ],
-            "imagen": "img/p_1791852894_4aaa47aa.png",
-            "imagen_acordes": "img/acordes_36_1792201240.png",
+            "acordes": [],
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -67,8 +60,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1791852718_4896cec2.png",
-            "imagen_acordes": "img/acordes_35_1791860679.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -88,14 +81,14 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1791852500_67566982.png",
-            "imagen_acordes": "img/acordes_34_1791860814.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
         {
             "id": 33,
-            "nombre": "GOOD GIRL ",
+            "nombre": "GOOD GIRL",
             "descripcion": "Good Girl de Carolina Herrera es una fragancia femenina oriental floral lanzada en 2016 que combina la intensidad del café y la almendra con un corazón de flores blancas y un fondo cálido de vainilla, cacao y haba tonka. Sensual, elegante y sofisticada, es ideal para mujeres que desean destacar con un aroma envolvente y cautivador.",
             "categoria": "Diseñador",
             "categoria_slug": "disenador",
@@ -109,8 +102,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1791852313_433f993c.png",
-            "imagen_acordes": "img/acordes_33_1791860842.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -130,8 +123,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1791852106_ebc34f3a.png",
-            "imagen_acordes": "img/acordes_32_1791863371.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -151,8 +144,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1791851880_2ac251e2.png",
-            "imagen_acordes": "img/acordes_31_1791863283.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -172,9 +165,9 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1791851636_dccd2ffa.png",
-            "imagen_acordes": "img/acordes_30_1791860881.png",
-            "agotado": false,
+            "imagen": "",
+            "imagen_acordes": "",
+            "agotado": true,
             "destacado": false
         },
         {
@@ -193,8 +186,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1791851282_e06c4ab7.png",
-            "imagen_acordes": "img/acordes_29_1791860781.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -214,29 +207,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1791851040_ccef4740.png",
-            "imagen_acordes": "img/acordes_28_1791860645.png",
-            "agotado": false,
-            "destacado": false
-        },
-        {
-            "id": 27,
-            "nombre": "BON BON",
-            "descripcion": "Bon Bon de Armaf es una fragancia unisex lanzada en 2026 que combina frescas notas cítricas y frutales con delicados acordes florales, matices marinos y un fondo dulce de almizcle y sándalo. Una composición moderna, alegre y envolvente, ideal para quienes buscan un aroma fresco, frutal y gourmand.",
-            "categoria": "Árabes",
-            "categoria_slug": "arabes",
-            "genero": "unisex",
-            "precio": 35000,
-            "tallas": [
-                {
-                    "ml": "50",
-                    "precio": 35000,
-                    "stock": null
-                }
-            ],
-            "acordes": [],
-            "imagen": "img/p_1791850737_c9636e51.png",
-            "imagen_acordes": "img/acordes_27_1791863416.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -256,8 +228,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1791850509_b7df921a.png",
-            "imagen_acordes": "img/acordes_26_1791859424.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -277,9 +249,9 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1790467909_d80d4f1a.png",
-            "imagen_acordes": "img/acordes_25_1791863450.png",
-            "agotado": false,
+            "imagen": "",
+            "imagen_acordes": "",
+            "agotado": true,
             "destacado": false
         },
         {
@@ -298,8 +270,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1790467490_bf40d78a.png",
-            "imagen_acordes": "img/acordes_24_1791863480.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": true
         },
@@ -319,31 +291,10 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1790466940_3b141129.png",
-            "imagen_acordes": "img/acordes_23_1791863527.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
-        },
-        {
-            "id": 22,
-            "nombre": "MALLOW MADNESS",
-            "descripcion": "Mallow Maddnes de Lattafa es una fragancia femenina Floral Frutal Gourmand, dulce y cremosa, que combina frutos rojos con malvavisco, crema batida y vainilla.",
-            "categoria": "Árabes",
-            "categoria_slug": "arabes",
-            "genero": "mujer",
-            "precio": 35000,
-            "tallas": [
-                {
-                    "ml": "50",
-                    "precio": 35000,
-                    "stock": null
-                }
-            ],
-            "acordes": [],
-            "imagen": "img/p_1790466456_7c296c80.jpg",
-            "imagen_acordes": "img/acordes_22_1791863562.png",
-            "agotado": false,
-            "destacado": true
         },
         {
             "id": 21,
@@ -361,9 +312,9 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1790466254_835e9c97.png",
-            "imagen_acordes": "img/acordes_21_1791863592.png",
-            "agotado": false,
+            "imagen": "",
+            "imagen_acordes": "",
+            "agotado": true,
             "destacado": false
         },
         {
@@ -382,9 +333,9 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786288619_90096762.jpg",
-            "imagen_acordes": "img/acordes_20_1791905333.png",
-            "agotado": false,
+            "imagen": "",
+            "imagen_acordes": "",
+            "agotado": true,
             "destacado": false
         },
         {
@@ -403,8 +354,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786288385_4cdefd6e.jpg",
-            "imagen_acordes": "img/acordes_19_1791863688.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -424,8 +375,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786288013_958ed8f1.jpg",
-            "imagen_acordes": "img/acordes_18_1791863718.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -445,8 +396,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786286548_55c1d6ff.png",
-            "imagen_acordes": "img/acordes_17_1791863749.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -466,8 +417,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786675731_e446a861.png",
-            "imagen_acordes": "img/acordes_16_1791863784.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": true
         },
@@ -487,8 +438,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786286850_addfe6c8.png",
-            "imagen_acordes": "img/acordes_15_1791863814.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -508,8 +459,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1785945107_961e7c83.png",
-            "imagen_acordes": "img/acordes_14_1791863844.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -529,8 +480,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1785943777_1533b39d.jpg",
-            "imagen_acordes": "img/acordes_13_1791863877.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": true
         },
@@ -550,8 +501,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786676094_e60455fb.png",
-            "imagen_acordes": "img/acordes_12_1791863910.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -571,8 +522,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786676164_42042310.png",
-            "imagen_acordes": "img/acordes_11_1791863936.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": true
         },
@@ -592,8 +543,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786287456_11f247d9.png",
-            "imagen_acordes": "img/acordes_10_1791863974.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -613,8 +564,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1785942533_4e328588.jpg",
-            "imagen_acordes": "img/acordes_9_1791864011.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": true
         },
@@ -634,8 +585,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1785944839_48da0de6.jpg",
-            "imagen_acordes": "img/acordes_8_1791864046.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -655,30 +606,9 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786676740_b84c7b36.png",
-            "imagen_acordes": "img/acordes_7_1791864184.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
-            "destacado": false
-        },
-        {
-            "id": 6,
-            "nombre": "YSL Y EDP",
-            "descripcion": "Frescura sofisticada y moderna.",
-            "categoria": "Diseñador",
-            "categoria_slug": "disenador",
-            "genero": "hombre",
-            "precio": 35000,
-            "tallas": [
-                {
-                    "ml": "50",
-                    "precio": 35000,
-                    "stock": null
-                }
-            ],
-            "acordes": [],
-            "imagen": "img/p_1786287023_0a1eb3b5.png",
-            "imagen_acordes": "img/acordes_6_1791864223.png",
-            "agotado": true,
             "destacado": false
         },
         {
@@ -697,8 +627,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1785942364_16dd24ef.jpg",
-            "imagen_acordes": "img/acordes_5_1791864252.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": false
         },
@@ -718,8 +648,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786287238_8008ad93.png",
-            "imagen_acordes": "img/acordes_4_1791864280.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": false,
             "destacado": true
         },
@@ -739,50 +669,8 @@
                 }
             ],
             "acordes": [],
-            "imagen": "img/p_1786676923_8c41c369.png",
-            "imagen_acordes": "img/acordes_3_1791864310.png",
-            "agotado": true,
-            "destacado": true
-        },
-        {
-            "id": 2,
-            "nombre": "COCKIE CRAVE",
-            "descripcion": "Cookie Crave recrea el antojo más dulce: abre con un acorde cremoso de mantequilla y cacao, se vuelve lácteo y goloso con galleta azucarada y leche, y se posa en una estela suave de vainilla, crema batida y sándalo. Un gourmand pulcro y reconfortante para el día a día, planes informales y tardes relajadas.",
-            "categoria": "Árabes",
-            "categoria_slug": "arabes",
-            "genero": "mujer",
-            "precio": 35000,
-            "tallas": [
-                {
-                    "ml": "50",
-                    "precio": 35000,
-                    "stock": null
-                }
-            ],
-            "acordes": [],
-            "imagen": "img/p_1786286723_de529359.png",
-            "imagen_acordes": "img/acordes_2_1791864337.png",
-            "agotado": false,
-            "destacado": true
-        },
-        {
-            "id": 1,
-            "nombre": "AFNAN 9PM",
-            "descripcion": "Una fragancia oriental dulce, seductora y duradera.",
-            "categoria": "Árabes",
-            "categoria_slug": "arabes",
-            "genero": "hombre",
-            "precio": 35000,
-            "tallas": [
-                {
-                    "ml": "50",
-                    "precio": 35000,
-                    "stock": null
-                }
-            ],
-            "acordes": [],
-            "imagen": "img/p_1786675921_f94a1332.png",
-            "imagen_acordes": "img/acordes_1_1791864371.png",
+            "imagen": "",
+            "imagen_acordes": "",
             "agotado": true,
             "destacado": true
         }
