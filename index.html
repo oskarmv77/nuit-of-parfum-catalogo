@@ -1,153 +1,407 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>  
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Catálogo Oficial — NUIT OF PARFUM</title>
+  <title>NUIT PERFUMERÍA — Alta Perfumería &amp; Catálogo Oficial</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="header">
+  <!-- Header fijo con glassmorphism -->
+  <header class="site-header" id="siteHeader">
     <div class="container header__inner">
-      <div class="header__brand">
-        <img
-          src="img/logo8.png"
-          alt="Nuit Perfumería"
-          class="header__logo"
-          id="logoMarca"
-        />
-        
-      </div>
-      <div class="header__right">
-        <p class="header__meta" id="fechaActualizacion">Actualizando...</p>
-        <a
-          href="https://wa.me/573154260543?text=Hola%20Nuit%20Of%20Parfum,%20quiero%20consultar%20el%20cat%C3%A1logo"
-          target="_blank"
-          rel="noopener"
-          class="header__ws"
+      <nav class="header__nav" aria-label="Navegación principal">
+        <a href="#catalogo" class="nav-link">Catálogo</a>
+        <a href="#bestsellers" class="nav-link">Bestsellers</a>
+        <a href="#educacion-olfativa" class="nav-link">Nosotros</a>
+      </nav>
+
+      <a href="#hero" class="brand-logo" aria-label="NUIT PERFUMERÍA">
+        <span class="brand-logo__crown" aria-hidden="true">♛</span>
+        <span class="brand-logo__main">NUIT</span>
+        <span class="brand-logo__sub">PERFUMERÍA</span>
+      </a>
+
+      <div class="header__actions">
+        <button
+          type="button"
+          class="icon-btn"
+          id="btnFocusSearch"
+          aria-label="Buscar fragancia"
+          title="Buscar fragancia"
         >
-          WhatsApp
+          <span aria-hidden="true">⌕</span>
+        </button>
+
+        <a
+          href="https://wa.me/573154260543?text=Hola%20Nuit%20Perfumer%C3%ADa,%20quiero%20consultar%20el%20cat%C3%A1logo"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-gold-outline header__ws-btn"
+        >
+          Pedir por WhatsApp
         </a>
+
+        <button
+          type="button"
+          class="bag-btn"
+          id="btnOpenCart"
+          aria-label="Abrir bolsa de pedido"
+        >
+          <span class="bag-btn__icon" aria-hidden="true">🛍</span>
+          <span class="bag-btn__count" id="cartBadge">0</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <section class="promo-ticker" aria-label="Promociones especiales Nuit Perfumería">
-    <div class="container promo-ticker__inner">
-      <button class="promo-ticker__arrow" id="promoPrev" type="button" aria-label="Promoción anterior">&#8249;</button>
+  <main>
+    <!-- Hero Section de alto impacto -->
+    <section class="hero-section" id="hero" aria-label="Fragancia estrella">
+      <div class="hero-atmosphere" id="heroAtmosphere"></div>
+      <div class="hero-vignette"></div>
 
-      <div class="promo-ticker__viewport">
-        <div class="promo-ticker__track" id="promoTrack">
-          <div class="promo-slide is-active">
-            <span class="promo-slide__badge">PROMO ESPECIAL</span>
-            <p class="promo-slide__text">
-              Lleva <strong>3 fragancias por $90.000</strong> + <strong>1 obsequio</strong>
-            </p>
+      <div class="container hero__grid">
+        <!-- Columna izquierda -->
+        <div class="hero__left">
+          <p class="hero__kicker" id="heroKicker">NUIT PERFUMERÍA · NICHO</p>
+          <h1 class="hero__title" id="heroTitle">IMAGINATION</h1>
+
+          <div class="hero__size-box">
+            <span class="hero__label">Tamaño</span>
+            <div class="size-pills" id="heroSizes" role="group" aria-label="Seleccionar presentación"></div>
           </div>
 
-          <div class="promo-slide">
-            <span class="promo-slide__badge">DUO NUIT</span>
-            <p class="promo-slide__text">
-              Lleva <strong>2 fragancias por $65.000</strong> · Combina tus favoritas
+          <div class="hero__price-row">
+            <span class="hero__price" id="heroPrice">$ 35.000</span>
+            <span class="hero__stock-tag" id="heroStockTag">Disponible</span>
+          </div>
+
+          <div class="hero__cta-row">
+            <button type="button" class="btn-pill-primary" id="heroAddBtn">
+              <span>Agregar a la bolsa</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+            <button type="button" class="hero__whatsapp-direct" id="heroWaBtn">
+              Pedir ahora
+            </button>
+          </div>
+
+          <div class="hero__pyramid" id="heroPyramid">
+            <div class="pyramid-item">
+              <span class="pyramid-item__label">Salida</span>
+              <span class="pyramid-item__val" id="heroTopNotes">Cítricos luminosos, bergamota</span>
+            </div>
+            <div class="pyramid-item">
+              <span class="pyramid-item__label">Corazón</span>
+              <span class="pyramid-item__val" id="heroHeartNotes">Jengibre, canela, té negro</span>
+            </div>
+            <div class="pyramid-item">
+              <span class="pyramid-item__label">Fondo</span>
+              <span class="pyramid-item__val" id="heroBaseNotes">Ambroxan, incienso, maderas</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna central -->
+        <div class="hero__center">
+          <div class="hero__halo"></div>
+          <div class="hero__stage">
+            <img
+              src="img/p_1792201126_9f67747f.jpg"
+              alt="Fragancia destacada de Nuit Perfumería"
+              id="heroMainImg"
+              class="hero__img"
+            />
+          </div>
+        </div>
+
+        <!-- Columna derecha: lista vertical interactiva -->
+        <aside class="hero__right" aria-label="Perfumes destacados">
+          <p class="hero__list-title">Selección Destacada</p>
+          <div class="hero__showcase-list" id="heroShowcaseList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Catálogo Interactivo con Filtros -->
+    <section class="catalog-section section-pad" id="catalogo" aria-label="Catálogo de fragancias">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">COLECCIÓN PRIVADA</p>
+          <h2 class="section-title">Catálogo de Fragancias</h2>
+          <p class="section-subtitle">
+            Filtra por público, categoría, casa o nota olfativa y arma tu selección al instante.
+          </p>
+        </div>
+
+        <div class="filter-panel">
+          <div class="search-wrapper">
+            <span class="search-wrapper__icon" aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Buscar por fragancia, casa, nota o acorde (ej. oud, vainilla, cítrico)..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-rows">
+            <div class="filter-group" id="genderFilters" role="group" aria-label="Filtrar por género">
+              <button type="button" class="pill-filter is-active" data-gender="todos">Todos</button>
+              <button type="button" class="pill-filter" data-gender="hombre">Hombre</button>
+              <button type="button" class="pill-filter" data-gender="mujer">Mujer</button>
+              <button type="button" class="pill-filter" data-gender="unisex">Unisex</button>
+            </div>
+
+            <div class="filter-group" id="categoryFilters" role="group" aria-label="Filtrar por categoría">
+              <button type="button" class="pill-filter is-active" data-category="todas">Todas</button>
+              <button type="button" class="pill-filter" data-category="Diseñador">Diseñador</button>
+              <button type="button" class="pill-filter" data-category="Árabes">Árabes</button>
+              <button type="button" class="pill-filter" data-category="Nicho">Nicho</button>
+              <button type="button" class="pill-filter" data-category="Decants">Decants</button>
+            </div>
+
+            <button type="button" class="btn-reset" id="resetFiltersBtn">Limpiar filtros</button>
+          </div>
+        </div>
+
+        <div class="catalog-meta">
+          <p id="catalogCount" class="catalog-meta__count">Mostrando fragancias</p>
+        </div>
+
+        <div class="products-grid" id="productsGrid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Sección Educativa: Concentraciones y Pirámide Olfativa -->
+    <section class="education-section section-pad" id="educacion-olfativa" aria-label="Guía olfativa y concentraciones">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">CULTURA PERFUMERA</p>
+          <h2 class="section-title">Concentraciones &amp; Arquitectura Olfativa</h2>
+          <p class="section-subtitle">
+            Entiende cómo evoluciona un perfume en piel y qué concentración se adapta mejor a tu ritmo.
+          </p>
+        </div>
+
+        <div class="concentrations-grid">
+          <article class="glass-card edu-card">
+            <span class="edu-card__badge">20% – 30% Aceites</span>
+            <h3 class="edu-card__title">Extrait de Parfum</h3>
+            <p class="edu-card__text">
+              Máxima densidad aromática y fijación prolongada. Ideal para noches, eventos especiales y estelas profundas.
             </p>
+          </article>
+
+          <article class="glass-card edu-card">
+            <span class="edu-card__badge">15% – 20% Aceites</span>
+            <h3 class="edu-card__title">Eau de Parfum (EDP)</h3>
+            <p class="edu-card__text">
+              El equilibrio clásico entre proyección y duración diaria con excelente presencia en piel y ropa.
+            </p>
+          </article>
+
+          <article class="glass-card edu-card">
+            <span class="edu-card__badge">5% – 15% Aceites</span>
+            <h3 class="edu-card__title">Eau de Toilette (EDT)</h3>
+            <p class="edu-card__text">
+              Apertura fresca, ágil y luminosa. Perfecta para climas cálidos, jornadas diurnas y uso casual.
+            </p>
+          </article>
+
+          <article class="glass-card edu-card">
+            <span class="edu-card__badge">Formato Práctico</span>
+            <h3 class="edu-card__title">Decants</h3>
+            <p class="edu-card__text">
+              Porciones exactas extraídas de frascos originales para probar fragancias en tu piel, viajar o armar combos.
+            </p>
+          </article>
+        </div>
+
+        <div class="pyramid-panel glass-card">
+          <h3 class="pyramid-panel__heading">Pirámide Olfativa Editorial</h3>
+          <div class="pyramid-steps">
+            <div class="pyramid-step">
+              <span class="pyramid-step__num">01</span>
+              <h4>Notas de Salida</h4>
+              <p>Primer impacto en los primeros 15 minutos: cítricos, especias frescas, frutas o acordes verdes.</p>
+            </div>
+            <div class="pyramid-step">
+              <span class="pyramid-step__num">02</span>
+              <h4>Notas de Corazón</h4>
+              <p>El alma de la fragancia: flores, resinas, maderas suaves o acordes gourmand que definen su carácter.</p>
+            </div>
+            <div class="pyramid-step">
+              <span class="pyramid-step__num">03</span>
+              <h4>Notas de Fondo</h4>
+              <p>La huella duradera: ámbar, vainilla, oud, almizcle, cuero o maderas nobles que permanecen horas.</p>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="promo-ticker__dots" aria-hidden="true">
-        <button class="promo-dot is-active" type="button" data-slide="0"></button>
-        <button class="promo-dot" type="button" data-slide="1"></button>
-      </div>
+    <!-- Vitrina de Bestsellers -->
+    <section class="bestsellers-section section-pad" id="bestsellers" aria-label="Perfumes más vendidos">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">LOS FAVORITOS DEL PÚBLICO</p>
+          <h2 class="section-title">Bestsellers Nuit</h2>
+          <p class="section-subtitle">
+            Las fragancias con mayor rotación y elogios por su estela, versatilidad y fijación.
+          </p>
+        </div>
 
-      <button class="promo-ticker__arrow" id="promoNext" type="button" aria-label="Siguiente promoción">&#8250;</button>
-    </div>
-  </section>
-
-  <main class="container main">
-    <section class="hero-strip" aria-label="Presentación del catálogo">
-              
-
-      <div class="segment-bar" role="group" aria-label="Filtro rápido por género">
-        <button type="button" class="seg-btn is-active" data-genero="todos">Todo</button>
-        <button type="button" class="seg-btn" data-genero="hombre">Hombre</button>
-        <button type="button" class="seg-btn" data-genero="mujer">Mujer</button>
-        <button type="button" class="seg-btn" data-genero="unisex">Unisex</button>
+        <div class="bestsellers-grid" id="bestsellersGrid"></div>
       </div>
     </section>
 
-    <section class="toolbar" aria-label="Búsqueda y filtros">
-      <input
-        type="search"
-        id="inputBuscar"
-        class="toolbar__search"
-        placeholder="Buscar fragancia, nota o acorde (ámbar, vainilla, cítrico, oud)..."
-        autocomplete="off"
-      />
-      <select id="selectCategoria" class="toolbar__select" aria-label="Filtrar por categoría">
-        <option value="todas">Todas las categorías</option>
-      </select>
-      <select id="selectGenero" class="toolbar__select" aria-label="Filtrar por género">
-        <option value="todos">Todo público</option>
-        <option value="hombre">Hombre</option>
-        <option value="mujer">Mujer</option>
-        <option value="unisex">Unisex</option>
-      </select>
-      <select id="selectOrden" class="toolbar__select" aria-label="Ordenar fragancias">
-        <option value="destacados">Destacados primero</option>
-        <option value="nombre-asc">Nombre (A–Z)</option>
-        <option value="precio-asc">Menor precio</option>
-        <option value="precio-desc">Mayor precio</option>
-      </select>
-      <button type="button" id="btnLimpiar" class="toolbar__btn">Limpiar</button>
+    <!-- Reseñas / Prueba Social -->
+    <section class="reviews-section section-pad" id="resenas" aria-label="Opiniones de clientes">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">EXPERIENCIA REAL</p>
+          <h2 class="section-title">Lo que dicen nuestros clientes</h2>
+        </div>
+
+        <div class="reviews-grid">
+          <article class="review-card">
+            <div class="review-card__stars" aria-label="5 de 5 estrellas">★★★★★</div>
+            <p class="review-card__quote">
+              “La presentación y la fijación me sorprendieron desde el primer día. Un aroma limpio y elegante que dura horas.”
+            </p>
+            <div class="review-card__author">
+              <strong>Andrés Felipe R.</strong>
+              <span>Compró: Imagination · 50 ml</span>
+            </div>
+          </article>
+
+          <article class="review-card">
+            <div class="review-card__stars" aria-label="5 de 5 estrellas">★★★★★</div>
+            <p class="review-card__quote">
+              “Pedir por WhatsApp fue rapidísimo y la atención súper clara. Tiene ese toque cálido y envolvente que buscaba.”
+            </p>
+            <div class="review-card__author">
+              <strong>Valentina M.</strong>
+              <span>Compró: Yara Elixir · 50 ml</span>
+            </div>
+          </article>
+
+          <article class="review-card">
+            <div class="review-card__stars" aria-label="5 de 5 estrellas">★★★★★</div>
+            <p class="review-card__quote">
+              “Ideal para salir de noche; proyecta muy bien sin resultar invasivo. Volveré a pedir otras referencias.”
+            </p>
+            <div class="review-card__author">
+              <strong>Carlos Eduardo G.</strong>
+              <span>Compró: Mandarin Sky · 50 ml</span>
+            </div>
+          </article>
+        </div>
+      </div>
     </section>
-
-    <div class="filter-bar">
-      <div id="chipsAcordes" class="acordes-filter" aria-label="Filtrar por acorde principal"></div>
-      <p class="status-bar" id="contadorProductos"></p>
-    </div>
-
-    <section id="gridCatalogo" class="grid" aria-live="polite"></section>
   </main>
 
-  <dialog id="modalFragancia" class="modal">
-    <div class="modal__box" id="modalContenido"></div>
-  </dialog>
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer__grid">
+      <div class="footer__brand-col">
+        <div class="brand-logo brand-logo--footer">
+          <span class="brand-logo__crown" aria-hidden="true">♛</span>
+          <span class="brand-logo__main">NUIT</span>
+          <span class="brand-logo__sub">PERFUMERÍA</span>
+        </div>
+        <p class="footer__desc">
+          Alta perfumería, fragancias de diseñador, árabes y nicho seleccionadas para acompañarte en cada momento.
+        </p>
+      </div>
 
-  <footer class="footer">
-  <div class="container footer__inner">
-    <p class="footer__copy">NUIT PERFUMERÍA · Colección de Alta Perfumería</p>
+      <div class="footer__col">
+        <h3 class="footer__heading">Explorar</h3>
+        <ul class="footer__list">
+          <li><a href="#hero">Inicio</a></li>
+          <li><a href="#catalogo">Catálogo completo</a></li>
+          <li><a href="#bestsellers">Bestsellers</a></li>
+          <li><a href="#educacion-olfativa">Concentraciones</a></li>
+        </ul>
+      </div>
 
-    <nav class="footer__social" aria-label="Redes sociales de Nuit Perfumería">
-      <a
-        class="footer__link"
-        href="https://www.tiktok.com/@NUITPERFUMERIA"
-        target="_blank"
-        rel="noopener noreferrer"
+      <div class="footer__col">
+        <h3 class="footer__heading">Atención y Horarios</h3>
+        <ul class="footer__list">
+          <li>Lunes a Sábado: 9:00 a. m. – 7:00 p. m.</li>
+          <li>Domingos y festivos: Consultar disponibilidad</li>
+          <li>WhatsApp: +57 315 426 0543</li>
+          <li>
+            <a
+              href="https://wa.me/573154260543?text=Hola%20Nuit%20Perfumer%C3%ADa,%20quiero%20hacer%20un%20pedido"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Chat directo de pedidos
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer__bottom">
+      <p>© <span id="currentYear"></span> NUIT PERFUMERÍA. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- Backdrop y Drawer Lateral del Carrito / Bolsa -->
+  <div class="drawer-backdrop" id="cartBackdrop" hidden></div>
+  <aside
+    class="cart-drawer"
+    id="cartDrawer"
+    aria-label="Bolsa de compras"
+    aria-hidden="true"
+  >
+    <div class="cart-drawer__header">
+      <div>
+        <p class="cart-drawer__eyebrow">TU SELECCIÓN</p>
+        <h2 class="cart-drawer__title">Bolsa de Pedido</h2>
+      </div>
+      <button
+        type="button"
+        class="drawer-close-btn"
+        id="btnCloseCart"
+        aria-label="Cerrar bolsa"
       >
-        TikTok
-      </a>
-      <a
-        class="footer__link"
-        href="https://www.facebook.com/NUITPERFUMERIA"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Facebook
-      </a>
-      <a
-        class="footer__link"
-        href="https://www.instagram.com/NUITPERFUMERIA"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Instagram
-      </a>
-    </nav>
-  </div>
-</footer>
+        ✕
+      </button>
+    </div>
+
+    <div class="cart-drawer__body" id="cartItemsContainer"></div>
+
+    <div class="cart-drawer__footer">
+      <div class="cart-summary-row">
+        <span>Fragancias</span>
+        <strong id="cartTotalUnits">0</strong>
+      </div>
+      <div class="cart-summary-row cart-summary-row--total">
+        <span>Total estimado</span>
+        <strong id="cartSubtotal">$ 0</strong>
+      </div>
+
+      <button type="button" class="btn-pill-primary btn-full" id="btnCheckoutWhatsapp">
+        <span>Enviar pedido por WhatsApp</span>
+        <span aria-hidden="true">↗</span>
+      </button>
+      <button type="button" class="btn-ghost-clear" id="btnClearCart">
+        Vaciar bolsa
+      </button>
+    </div>
+  </aside>
 
   <script src="app.js" defer></script>
 </body>

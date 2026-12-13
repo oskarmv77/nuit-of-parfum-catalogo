@@ -1,500 +1,556 @@
-(() => {
-  const JSON_URL = './productos.json';
-  const WHATSAPP_NUM = '573154260543';
+const WHATSAPP_NUMBER = "573154260543";
+const BRAND_NAME = "NUIT PERFUMERÍA";
+const JSON_URL = "productos.json";
 
-  const gridEl = document.getElementById('gridCatalogo');
-  const buscarEl = document.getElementById('inputBuscar');
-  const catEl = document.getElementById('selectCategoria');
-  const generoEl = document.getElementById('selectGenero');
-  const ordenEl = document.getElementById('selectOrden');
-  const limpiarEl = document.getElementById('btnLimpiar');
-  const chipsAcordesEl = document.getElementById('chipsAcordes');
-  const contadorEl = document.getElementById('contadorProductos');
-  const fechaEl = document.getElementById('fechaActualizacion');
-  const modalEl = document.getElementById('modalFragancia');
-  const modalContenidoEl = document.getElementById('modalContenido');
-  const logoMarcaEl = document.getElementById('logoMarca');
-  const segButtons = document.querySelectorAll('.seg-btn[data-genero]');
+// Respaldo inicial por si se abre index.html directamente desde el disco sin servidor
+const PRODUCTOS_RESPALDO = [
+  {
+    id: 37,
+    nombre: "IMAGINATION",
+    descripcion: "Imagination de Louis Vuitton es una fragancia masculina cítrica aromática lanzada en 2021 y creada por el perfumista Jacques Cavallier Belletrud.",
+    categoria: "Diseñador",
+    categoria_slug: "disenador",
+    genero: "hombre",
+    precio: 35000,
+    tallas: [{ ml: "50", precio: 35000, stock: null }],
+    acordes: ["Cítrico", "Té negro", "Ambroxan"],
+    imagen: "img/p_1792201126_9f67747f.jpg",
+    imagen_acordes: "img/acordes_37_1792201144.png",
+    agotado: false,
+    destacado: false
+  }
+];
 
-  let productos = [];
-  let acordeActivo = '';
+const state = {
+  productos: [],
+  actualizadoEn: "",
+  search: "",
+  gender: "todos",
+  category: "todas",
+  heroProductId: null,
+  heroSizeIndex: 0,
+  heroViewMode: "perfume", // "perfume" | "acordes"
+  cart: []
+};
 
-  const formatoCOP = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
+const els = {
+  header: document.getElementById("siteHeader"),
+  btnFocusSearch: document.getElementById("btnFocusSearch"),
+  heroAtmosphere: document.getElementById("heroAtmosphere"),
+  heroKicker: document.getElementById("heroKicker"),
+  heroTitle: document.getElementById("heroTitle"),
+  heroSizes: document.getElementById("heroSizes"),
+  heroPrice: document.getElementById("heroPrice"),
+  heroStockTag: document.getElementById("heroStockTag"),
+  heroAddBtn: document.getElementById("heroAddBtn"),
+  heroWaBtn: document.getElementById("heroWaBtn"),
+  heroTopNotes: document.getElementById("heroTopNotes"),
+  heroHeartNotes: document.getElementById("heroHeartNotes"),
+  heroBaseNotes: document.getElementById("heroBaseNotes"),
+  heroMainImg: document.getElementById("heroMainImg"),
+  heroShowcaseList: document.getElementById("heroShowcaseList"),
+  searchInput: document.getElementById("searchInput"),
+  genderFilters: document.getElementById("genderFilters"),
+  categoryFilters: document.getElementById("categoryFilters"),
+  resetFiltersBtn: document.getElementById("resetFiltersBtn"),
+  catalogCount: document.getElementById("catalogCount"),
+  productsGrid: document.getElementById("productsGrid"),
+  bestsellersGrid: document.getElementById("bestsellersGrid"),
+  btnOpenCart: document.getElementById("btnOpenCart"),
+  btnCloseCart: document.getElementById("btnCloseCart"),
+  cartBackdrop: document.getElementById("cartBackdrop"),
+  cartDrawer: document.getElementById("cartDrawer"),
+  cartItemsContainer: document.getElementById("cartItemsContainer"),
+  cartBadge: document.getElementById("cartBadge"),
+  cartTotalUnits: document.getElementById("cartTotalUnits"),
+  cartSubtotal: document.getElementById("cartSubtotal"),
+  btnCheckoutWhatsapp: document.getElementById("btnCheckoutWhatsapp"),
+  btnClearCart: document.getElementById("btnClearCart"),
+  currentYear: document.getElementById("currentYear")
+};
+
+function formatCOP(value) {
+  const num = Number(value || 0);
+  return "$ " + num.toLocaleString("es-CO");
+}
+
+function formatMl(ml) {
+  const limpio = String(ml ?? "").trim();
+  if (!limpio) return "50 ml";
+  return /ml$/i.test(limpio) ? limpio : `${limpio} ml`;
+}
+
+// Normaliza un producto del JSON (o respaldo) manteniendo precios y tallas de la BD
+function normalizeProduct(raw) {
+  const tallasRaw = Array.isArray(raw.tallas) ? raw.tallas : [];
+  const presentaciones = tallasRaw.length > 0
+    ? tallasRaw.map((t) => ({
+        ml: formatMl(t.ml),
+        precio: Number(t.precio ?? raw.precio ?? 0)
+      }))
+    : [{ ml: "50 ml", precio: Number(raw.precio ?? 0) }];
+
+  const acordes = Array.isArray(raw.acordes)
+    ? raw.acordes.map((a) => String(a).trim()).filter(Boolean)
+    : [];
+
+  const imagen = String(raw.imagen || "").trim();
+  const imagenAcordes = String(raw.imagen_acordes || "").trim();
+
+  return {
+    id: raw.id,
+    nombre: String(raw.nombre || "").trim(),
+    descripcion: String(raw.descripcion || "").trim(),
+    categoria: String(raw.categoria || "General").trim(),
+    categoriaSlug: String(raw.categoria_slug || "").trim(),
+    genero: String(raw.genero || "unisex").trim().toLowerCase(),
+    destacado: Boolean(raw.destacado),
+    agotado: Boolean(raw.agotado),
+    imagen,
+    imagenAcordes,
+    presentaciones,
+    precioBase: presentaciones[0]?.precio ?? Number(raw.precio ?? 0),
+    acordes
+  };
+}
+
+function getProductImage(prod, preferAcordes = false) {
+  if (preferAcordes && prod.imagenAcordes) {
+    return prod.imagenAcordes;
+  }
+  return prod.imagen || prod.imagenAcordes || "img/logo8.png";
+}
+
+function getProductById(id) {
+  return state.productos.find((p) => String(p.id) === String(id)) || state.productos[0];
+}
+
+function getHeroPool() {
+  const destacados = state.productos.filter((p) => p.destacado);
+  const base = destacados.length > 0 ? destacados : state.productos;
+  return base.slice(0, 6);
+}
+
+function renderHero() {
+  const pool = getHeroPool();
+  const activeProd = getProductById(state.heroProductId) || pool[0];
+  if (!activeProd) return;
+
+  if (state.heroSizeIndex >= activeProd.presentaciones.length) {
+    state.heroSizeIndex = 0;
+  }
+
+  const currentPres = activeProd.presentaciones[state.heroSizeIndex] || {
+    ml: "50 ml",
+    precio: activeProd.precioBase
+  };
+
+  const showAcordes = state.heroViewMode === "acordes" && Boolean(activeProd.imagenAcordes);
+  const activeImgSrc = getProductImage(activeProd, showAcordes);
+
+  els.heroKicker.textContent = `${BRAND_NAME} · ${activeProd.categoria}`;
+  els.heroTitle.textContent = activeProd.nombre;
+  els.heroPrice.textContent = formatCOP(currentPres.precio);
+  els.heroStockTag.textContent = activeProd.agotado ? "Agotado" : "Disponible";
+  els.heroAddBtn.disabled = Boolean(activeProd.agotado);
+
+  els.heroMainImg.src = activeImgSrc;
+  els.heroMainImg.alt = showAcordes
+    ? `Acordes de ${activeProd.nombre}`
+    : `${activeProd.nombre} — ${BRAND_NAME}`;
+  els.heroAtmosphere.style.backgroundImage = `url("${getProductImage(activeProd, false)}")`;
+
+  // Muestra acordes si existen en el JSON, o extracto de la descripción de la BD
+  if (activeProd.acordes.length > 0) {
+    els.heroTopNotes.textContent = activeProd.acordes.slice(0, 2).join(", ") || activeProd.categoria;
+    els.heroHeartNotes.textContent = activeProd.acordes.slice(2, 5).join(", ") || activeProd.nombre;
+  } else {
+    els.heroTopNotes.textContent = `${activeProd.categoria} · ${activeProd.genero.toUpperCase()}`;
+    els.heroHeartNotes.textContent = activeProd.descripcion || "Fragancia seleccionada de colección";
+  }
+  els.heroBaseNotes.textContent = activeProd.imagenAcordes
+    ? "Incluye ficha visual de acordes en el catálogo"
+    : `Presentación principal: ${currentPres.ml}`;
+
+  // Selectores de tamaño + botón para alternar vista de acordes si tiene imagen_acordes
+  els.heroSizes.innerHTML = "";
+  activeProd.presentaciones.forEach((pres, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `size-pill ${idx === state.heroSizeIndex ? "is-active" : ""}`;
+    btn.textContent = pres.ml;
+    btn.addEventListener("click", () => {
+      state.heroSizeIndex = idx;
+      renderHero();
+    });
+    els.heroSizes.appendChild(btn);
   });
 
-  if (logoMarcaEl) {
-    logoMarcaEl.addEventListener('error', () => {
-      logoMarcaEl.style.display = 'none';
+  if (activeProd.imagenAcordes) {
+    const acordesBtn = document.createElement("button");
+    acordesBtn.type = "button";
+    acordesBtn.className = `size-pill ${state.heroViewMode === "acordes" ? "is-active" : ""}`;
+    acordesBtn.textContent = state.heroViewMode === "acordes" ? "Ver frasco" : "Ver acordes";
+    acordesBtn.addEventListener("click", () => {
+      state.heroViewMode = state.heroViewMode === "acordes" ? "perfume" : "acordes";
+      renderHero();
+    });
+    els.heroSizes.appendChild(acordesBtn);
+  }
+
+  els.heroShowcaseList.innerHTML = "";
+  pool.forEach((item) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = `showcase-item ${String(item.id) === String(activeProd.id) ? "is-active" : ""}`;
+    row.innerHTML = `
+      <img src="${getProductImage(item, false)}" alt="${item.nombre}" class="showcase-item__thumb" loading="lazy" />
+      <span class="showcase-item__info">
+        <span class="showcase-item__name">${item.nombre}</span>
+        <span class="showcase-item__price">${formatCOP(item.precioBase)}</span>
+      </span>
+    `;
+
+    const selectHeroItem = () => {
+      if (String(state.heroProductId) !== String(item.id)) {
+        state.heroProductId = item.id;
+        state.heroSizeIndex = 0;
+        state.heroViewMode = "perfume";
+        renderHero();
+      }
+    };
+
+    row.addEventListener("click", selectHeroItem);
+    row.addEventListener("mouseenter", selectHeroItem);
+    els.heroShowcaseList.appendChild(row);
+  });
+}
+
+function getFilteredProducts() {
+  const term = state.search.trim().toLowerCase();
+
+  return state.productos.filter((p) => {
+    const matchesGender = state.gender === "todos" || p.genero === state.gender;
+    const matchesCategory =
+      state.category === "todas" ||
+      p.categoria.toLowerCase() === state.category.toLowerCase();
+
+    const hayTexto = [
+      p.nombre,
+      p.categoria,
+      p.genero,
+      p.descripcion,
+      ...p.acordes
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    const matchesSearch = !term || hayTexto.includes(term);
+    return matchesGender && matchesCategory && matchesSearch;
+  });
+}
+
+function renderCatalog() {
+  const list = getFilteredProducts();
+  els.catalogCount.textContent = `${list.length} ${list.length === 1 ? "fragancia disponible" : "fragancias disponibles"}`;
+
+  if (list.length === 0) {
+    els.productsGrid.innerHTML = `
+      <div class="glass-card" style="grid-column: 1 / -1; text-align: center;">
+        <p style="margin: 0 0 12px; color: var(--text-secondary);">
+          No encontramos fragancias con ese filtro.
+        </p>
+        <button type="button" class="btn-pill-primary" id="emptyResetBtn">Ver todo el catálogo</button>
+      </div>
+    `;
+    document.getElementById("emptyResetBtn")?.addEventListener("click", resetFilters);
+    return;
+  }
+
+  els.productsGrid.innerHTML = "";
+  list.forEach((prod) => {
+    const pres = prod.presentaciones[0] || { ml: "50 ml", precio: prod.precioBase };
+    const card = document.createElement("article");
+    card.className = "product-card";
+    card.innerHTML = `
+      <div class="product-card__media">
+        <span class="product-card__ml">${pres.ml}</span>
+        ${prod.agotado ? `<span class="product-card__status">Agotado</span>` : ""}
+        <img src="${getProductImage(prod, false)}" alt="${prod.nombre}" class="product-card__img" loading="lazy" />
+      </div>
+      <div class="product-card__body">
+        <div class="product-card__meta">
+          <span>${prod.categoria}</span>
+          <span>${prod.genero}</span>
+        </div>
+        <h3 class="product-card__title">${prod.nombre}</h3>
+        <p class="product-card__notes">${prod.acordes.length ? prod.acordes.join(" · ") : prod.descripcion}</p>
+        <div class="product-card__footer">
+          <span class="product-card__price">${formatCOP(pres.precio)}</span>
+          <button
+            type="button"
+            class="btn-card-add"
+            ${prod.agotado ? "disabled" : ""}
+          >
+            ${prod.agotado ? "Agotado" : "Agregar"}
+          </button>
+        </div>
+      </div>
+    `;
+
+    card.querySelector(".btn-card-add")?.addEventListener("click", () => {
+      addToCart(prod, pres);
+    });
+
+    els.productsGrid.appendChild(card);
+  });
+}
+
+function renderBestsellers() {
+  const best = state.productos.filter((p) => p.destacado).slice(0, 4);
+  const items = best.length > 0 ? best : state.productos.slice(0, 4);
+  els.bestsellersGrid.innerHTML = "";
+
+  items.forEach((prod) => {
+    const pres = prod.presentaciones[0] || { ml: "50 ml", precio: prod.precioBase };
+    const card = document.createElement("article");
+    card.className = "bestseller-card";
+    card.innerHTML = `
+      <div class="bestseller-card__top">
+        <img src="${getProductImage(prod, false)}" alt="${prod.nombre}" class="bestseller-card__img" loading="lazy" />
+        <div>
+          <span class="bestseller-card__tag">${prod.categoria} · ${pres.ml}</span>
+          <h3 class="bestseller-card__title">${prod.nombre}</h3>
+          <strong class="bestseller-card__price">${formatCOP(pres.precio)}</strong>
+        </div>
+      </div>
+      <p class="bestseller-card__desc">${prod.descripcion}</p>
+      <button type="button" class="btn-pill-primary btn-full" ${prod.agotado ? "disabled" : ""}>
+        <span>${prod.agotado ? "Agotado" : "Agregar al pedido"}</span>
+        <span aria-hidden="true">↗</span>
+      </button>
+    `;
+
+    card.querySelector("button")?.addEventListener("click", () => {
+      addToCart(prod, pres);
+    });
+
+    els.bestsellersGrid.appendChild(card);
+  });
+}
+
+function addToCart(product, presentation) {
+  if (!product || product.agotado) return;
+  const key = `${product.id}__${presentation.ml}`;
+  const existing = state.cart.find((item) => item.key === key);
+
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    state.cart.push({
+      key,
+      id: product.id,
+      nombre: product.nombre,
+      ml: presentation.ml,
+      precio: Number(presentation.precio || 0),
+      imagen: getProductImage(product, false),
+      qty: 1
     });
   }
 
-  function sincronizarBotonesGenero() {
-    const actual = String(generoEl.value || 'todos').toLowerCase();
-    segButtons.forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.genero === actual);
-    });
+  renderCart();
+  openCart();
+}
+
+function updateCartQty(key, delta) {
+  const idx = state.cart.findIndex((item) => item.key === key);
+  if (idx === -1) return;
+  state.cart[idx].qty += delta;
+  if (state.cart[idx].qty <= 0) {
+    state.cart.splice(idx, 1);
+  }
+  renderCart();
+}
+
+function renderCart() {
+  const totalUnits = state.cart.reduce((acc, item) => acc + item.qty, 0);
+  const subtotal = state.cart.reduce((acc, item) => acc + item.qty * item.precio, 0);
+
+  els.cartBadge.textContent = String(totalUnits);
+  els.cartTotalUnits.textContent = String(totalUnits);
+  els.cartSubtotal.textContent = formatCOP(subtotal);
+
+  if (state.cart.length === 0) {
+    els.cartItemsContainer.innerHTML = `
+      <p class="cart-empty">Tu bolsa está vacía. Agrega fragancias desde el inicio o el catálogo.</p>
+    `;
+    return;
   }
 
-  function normalizarAcordes(rawAcordes) {
-    if (Array.isArray(rawAcordes)) {
-      return rawAcordes.map((a) => String(a || '').trim()).filter(Boolean);
-    }
-    if (typeof rawAcordes === 'string') {
-      return rawAcordes
-        .split(/[,;|]+/)
-        .map((a) => a.trim())
-        .filter(Boolean);
-    }
-    return [];
-  }
+  els.cartItemsContainer.innerHTML = "";
+  state.cart.forEach((item) => {
+    const el = document.createElement("div");
+    el.className = "cart-item";
+    el.innerHTML = `
+      <img src="${item.imagen}" alt="${item.nombre}" class="cart-item__img" />
+      <div>
+        <h4 class="cart-item__name">${item.nombre}</h4>
+        <p class="cart-item__meta">${item.ml} · ${formatCOP(item.precio)} c/u</p>
+        <span class="cart-item__price">${formatCOP(item.precio * item.qty)}</span>
+      </div>
+      <div class="cart-qty">
+        <button type="button" aria-label="Restar cantidad">−</button>
+        <span>${item.qty}</span>
+        <button type="button" aria-label="Sumar cantidad">+</button>
+      </div>
+    `;
 
-  function colorPorAcorde(acorde) {
-    const n = acorde.toLowerCase();
-    if (/(cítrico|citrico|bergamota|limón|limon|naranja|mandarina|toronja|pomelo)/.test(n)) return '#d9b44a';
-    if (/(vainilla|caramelo|miel|dulce|chocolate|haba tonka|tonka|praliné|praline|coco)/.test(n)) return '#c98a5b';
-    if (/(ámbar|ambar|resina|incienso|mirra|benjuí|benjui|oriental)/.test(n)) return '#b86b2d';
-    if (/(madera|amaderado|cedro|sándalo|sandalo|vetiver|oud|agar|pachulí|pachuli|musgo)/.test(n)) return '#8c6239';
-    if (/(floral|rosa|jazmín|jazmin|iris|violeta|lavanda|flor|neroli|ylang)/.test(n)) return '#b87693';
-    if (/(acuático|acuatico|marino|fresco|ozónico|ozonico|menta|verde|té|te)/.test(n)) return '#4f8f8b';
-    if (/(especiado|canela|pimienta|cardamomo|clavo|jengibre|nuez moscada)/.test(n)) return '#a84332';
-    if (/(cuero|tabaco|ahumado|piel)/.test(n)) return '#6e473b';
-    if (/(frutal|frutos|manzana|pera|frambuesa|fresa|piña|pina|durazno|mango|cereza)/.test(n)) return '#c45c65';
-    return '#c8a25a';
-  }
+    const [minusBtn, plusBtn] = el.querySelectorAll("button");
+    minusBtn.addEventListener("click", () => updateCartQty(item.key, -1));
+    plusBtn.addEventListener("click", () => updateCartQty(item.key, 1));
+    els.cartItemsContainer.appendChild(el);
+  });
+}
 
-  function precioReferencia(p) {
-    if (Array.isArray(p.tallas) && p.tallas.length > 0) {
-      const precios = p.tallas.map((t) => Number(t.precio) || 0).filter((v) => v > 0);
-      if (precios.length > 0) return Math.min(...precios);
-    }
-    return Number(p.precio) || 0;
-  }
+function buildWhatsappOrderMessage() {
+  const lines = [
+    `Hola *${BRAND_NAME}*, quiero realizar el siguiente pedido:`,
+    ""
+  ];
 
-  function crearBloqueImagenAcordes(src, altText, classPrefix = 'modal') {
-    if (!src) return null;
+  state.cart.forEach((item) => {
+    lines.push(`• *${item.nombre}* (${item.ml}) x${item.qty} — ${formatCOP(item.precio * item.qty)}`);
+  });
 
-    const wrap = document.createElement('div');
-    wrap.className = `${classPrefix}__acordes-img-wrap`;
+  const total = state.cart.reduce((acc, item) => acc + item.qty * item.precio, 0);
+  lines.push("");
+  lines.push(`*Total estimado:* ${formatCOP(total)}`);
+  return encodeURIComponent(lines.join("\n"));
+}
 
-    const img = document.createElement('img');
-    img.className = `${classPrefix}__acordes-img`;
-    img.src = src;
-    img.alt = altText;
-    img.loading = 'lazy';
-    img.addEventListener('error', () => wrap.remove());
+function openCart() {
+  els.cartBackdrop.hidden = false;
+  els.cartDrawer.classList.add("is-open");
+  els.cartDrawer.setAttribute("aria-hidden", "false");
+}
 
-    wrap.appendChild(img);
-    return wrap;
-  }
+function closeCart() {
+  els.cartDrawer.classList.remove("is-open");
+  els.cartDrawer.setAttribute("aria-hidden", "true");
+  els.cartBackdrop.hidden = true;
+}
 
-  function llenarFiltros(lista) {
-    const categorias = [...new Set(
-      lista.map((p) => String(p.categoria || '').trim()).filter(Boolean)
-    )].sort((a, b) => a.localeCompare(b, 'es'));
+function resetFilters() {
+  state.search = "";
+  state.gender = "todos";
+  state.category = "todas";
+  els.searchInput.value = "";
 
-    catEl.innerHTML = '<option value="todas">Todas las categorías</option>';
-    categorias.forEach((c) => {
-      const opt = document.createElement('option');
-      opt.value = c;
-      opt.textContent = c;
-      catEl.appendChild(opt);
-    });
+  els.genderFilters.querySelectorAll(".pill-filter").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.gender === "todos");
+  });
 
-    const conteoAcordes = new Map();
-    lista.forEach((p) => {
-      normalizarAcordes(p.acordes).forEach((a) => {
-        const key = a.toLowerCase();
-        conteoAcordes.set(key, {
-          label: a,
-          count: (conteoAcordes.get(key)?.count || 0) + 1,
-        });
-      });
-    });
+  els.categoryFilters.querySelectorAll(".pill-filter").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.category === "todas");
+  });
 
-    const topAcordes = [...conteoAcordes.values()]
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 12);
+  renderCatalog();
+}
 
-    chipsAcordesEl.innerHTML = '';
-    topAcordes.forEach(({ label }) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `acorde-filter-btn${acordeActivo === label.toLowerCase() ? ' is-active' : ''}`;
-      btn.textContent = label;
-      btn.addEventListener('click', () => {
-        const clave = label.toLowerCase();
-        acordeActivo = acordeActivo === clave ? '' : clave;
-        llenarFiltros(productos);
-        actualizarVista();
-      });
-      chipsAcordesEl.appendChild(btn);
-    });
-  }
+function bindEvents() {
+  window.addEventListener("scroll", () => {
+    els.header?.classList.toggle("is-scrolled", window.scrollY > 24);
+  });
 
-  function crearBloqueAcordes(acordes, limite = 6) {
-    const lista = normalizarAcordes(acordes).slice(0, limite);
-    const wrap = document.createElement('div');
-    wrap.className = 'acordes-bars';
+  els.btnFocusSearch?.addEventListener("click", () => {
+    document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => els.searchInput?.focus(), 350);
+  });
 
-    if (lista.length === 0) return wrap;
+  els.heroAddBtn?.addEventListener("click", () => {
+    const prod = getProductById(state.heroProductId);
+    const pres = prod.presentaciones[state.heroSizeIndex] || prod.presentaciones[0] || { ml: "50 ml", precio: prod.precioBase };
+    addToCart(prod, pres);
+  });
 
-    const anchos = [100, 82, 66, 52, 40, 30];
-    lista.forEach((acorde, idx) => {
-      const row = document.createElement('div');
-      row.className = 'acorde-row';
-
-      const lbl = document.createElement('span');
-      lbl.className = 'acorde-row__label';
-      lbl.title = acorde;
-      lbl.textContent = acorde;
-
-      const track = document.createElement('div');
-      track.className = 'acorde-row__track';
-
-      const fill = document.createElement('div');
-      fill.className = 'acorde-row__fill';
-      fill.style.width = `${anchos[idx] ?? 30}%`;
-      fill.style.setProperty('--acorde-color', colorPorAcorde(acorde));
-
-      track.appendChild(fill);
-      row.append(lbl, track);
-      wrap.appendChild(row);
-    });
-
-    return wrap;
-  }
-
-  function abrirModal(p) {
-    const acordes = normalizarAcordes(p.acordes);
-    const tallas = Array.isArray(p.tallas) ? p.tallas : [];
-    const precioMin = precioReferencia(p);
-    const msgWs = encodeURIComponent(
-      `Hola Nuit Of Parfum, me interesa "${p.nombre}"${precioMin > 0 ? ` (desde ${formatoCOP.format(precioMin)})` : ''}.`
+  els.heroWaBtn?.addEventListener("click", () => {
+    const prod = getProductById(state.heroProductId);
+    const pres = prod.presentaciones[state.heroSizeIndex] || prod.presentaciones[0] || { ml: "50 ml", precio: prod.precioBase };
+    const msg = encodeURIComponent(
+      `Hola *${BRAND_NAME}*, me interesa consultar disponibilidad de *${prod.nombre}* (${pres.ml} — ${formatCOP(pres.precio)}).`
     );
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank", "noopener,noreferrer");
+  });
 
-    modalContenidoEl.innerHTML = '';
+  els.searchInput?.addEventListener("input", (e) => {
+    state.search = e.target.value;
+    renderCatalog();
+  });
 
-    const btnCerrar = document.createElement('button');
-    btnCerrar.type = 'button';
-    btnCerrar.className = 'modal__close';
-    btnCerrar.setAttribute('aria-label', 'Cerrar');
-    btnCerrar.textContent = '×';
-    btnCerrar.addEventListener('click', () => modalEl.close());
+  els.genderFilters?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".pill-filter");
+    if (!btn) return;
+    state.gender = btn.dataset.gender;
+    els.genderFilters.querySelectorAll(".pill-filter").forEach((b) => b.classList.remove("is-active"));
+    btn.classList.add("is-active");
+    renderCatalog();
+  });
 
-    const grid = document.createElement('div');
-    grid.className = 'modal__grid';
+  els.categoryFilters?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".pill-filter");
+    if (!btn) return;
+    state.category = btn.dataset.category;
+    els.categoryFilters.querySelectorAll(".pill-filter").forEach((b) => b.classList.remove("is-active"));
+    btn.classList.add("is-active");
+    renderCatalog();
+  });
 
-    if (p.imagen) {
-      const img = document.createElement('img');
-      img.className = 'modal__img';
-      img.src = p.imagen;
-      img.alt = p.nombre || 'Fragancia';
-      img.addEventListener('error', () => img.remove());
-      grid.appendChild(img);
-    }
+  els.resetFiltersBtn?.addEventListener("click", resetFilters);
 
-    const info = document.createElement('div');
+  els.btnOpenCart?.addEventListener("click", openCart);
+  els.btnCloseCart?.addEventListener("click", closeCart);
+  els.cartBackdrop?.addEventListener("click", closeCart);
 
-    const cat = document.createElement('span');
-    cat.className = 'card__cat';
-    cat.textContent = `${p.genero || 'Unisex'} · ${p.categoria || 'General'}${p.agotado ? ' · Agotado' : ''}`;
+  els.btnClearCart?.addEventListener("click", () => {
+    state.cart = [];
+    renderCart();
+  });
 
-    const titulo = document.createElement('h2');
-    titulo.className = 'modal__title';
-    titulo.textContent = p.nombre || 'Sin nombre';
+  els.btnCheckoutWhatsapp?.addEventListener("click", () => {
+    if (state.cart.length === 0) return;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsappOrderMessage()}`, "_blank", "noopener,noreferrer");
+  });
+}
 
-    const desc = document.createElement('p');
-    desc.className = 'modal__desc';
-    desc.textContent = p.descripcion || 'Fragancia de la colección NUIT OF PARFUM.';
-
-    info.append(cat, titulo, desc);
-
-    const imgAcordesModal = crearBloqueImagenAcordes(
-      p.imagen_acordes,
-      `Acordes de ${p.nombre || 'fragancia'}`,
-      'modal'
-    );
-    if (imgAcordesModal) {
-      const subImgAcordes = document.createElement('h3');
-      subImgAcordes.className = 'modal__subtitle';
-      subImgAcordes.textContent = 'Ficha de Acordes';
-      info.append(subImgAcordes, imgAcordesModal);
-    }
-
-    if (acordes.length > 0) {
-      const subAcordes = document.createElement('h3');
-      subAcordes.className = 'modal__subtitle';
-      subAcordes.textContent = 'Acordes Principales';
-      info.append(subAcordes, crearBloqueAcordes(acordes, 6));
-    }
-
-    const subPrecios = document.createElement('h3');
-    subPrecios.className = 'modal__subtitle';
-    subPrecios.textContent = 'Presentaciones y Precios';
-    info.appendChild(subPrecios);
-
-    if (tallas.length > 0) {
-      const tallasWrap = document.createElement('div');
-      tallasWrap.className = 'tallas-grid';
-      tallas.forEach((t) => {
-        const pill = document.createElement('span');
-        pill.className = 'talla-pill';
-        const mlTxt = t.ml ? `${t.ml}${/ml$/i.test(t.ml) ? '' : ' ml'} — ` : '';
-        pill.textContent = `${mlTxt}${formatoCOP.format(Number(t.precio) || 0)}`;
-        tallasWrap.appendChild(pill);
-      });
-      info.appendChild(tallasWrap);
-    } else {
-      const precioSolo = document.createElement('div');
-      precioSolo.className = 'card__precio';
-      precioSolo.textContent = formatoCOP.format(precioMin);
-      info.appendChild(precioSolo);
-    }
-
-    const cta = document.createElement('a');
-    cta.className = 'modal__cta';
-    cta.href = `https://wa.me/${WHATSAPP_NUM}?text=${msgWs}`;
-    cta.target = '_blank';
-    cta.rel = 'noopener';
-    cta.textContent = 'Pedir por WhatsApp';
-    info.appendChild(cta);
-
-    grid.appendChild(info);
-    modalContenidoEl.append(btnCerrar, grid);
-
-    if (typeof modalEl.showModal === 'function') {
-      modalEl.showModal();
-    }
+async function initCatalog() {
+  if (els.currentYear) {
+    els.currentYear.textContent = String(new Date().getFullYear());
   }
+  bindEvents();
 
-  function renderTarjeta(p) {
-    const tallas = Array.isArray(p.tallas) ? p.tallas : [];
-    const precioMin = precioReferencia(p);
-
-    const card = document.createElement('article');
-    card.className = `card${p.agotado ? ' card--agotado' : ''}`;
-    card.addEventListener('click', () => abrirModal(p));
-
-    if (p.agotado) {
-      const badge = document.createElement('span');
-      badge.className = 'card__badge card__badge--agotado';
-      badge.textContent = 'Agotado';
-      card.appendChild(badge);
-    } else if (p.destacado) {
-      const badge = document.createElement('span');
-      badge.className = 'card__badge';
-      badge.textContent = 'Destacado';
-      card.appendChild(badge);
-    }
-
-    if (p.imagen) {
-      const wrap = document.createElement('div');
-      wrap.className = 'card__img-wrap';
-
-      const img = document.createElement('img');
-      img.className = 'card__img';
-      img.src = p.imagen;
-      img.alt = p.nombre || 'Fragancia';
-      img.loading = 'lazy';
-      img.addEventListener('error', () => wrap.remove());
-
-      wrap.appendChild(img);
-      card.appendChild(wrap);
-    }
-
-    const body = document.createElement('div');
-    body.className = 'card__body';
-
-    const metaTop = document.createElement('div');
-    metaTop.className = 'card__meta-top';
-
-    const cat = document.createElement('span');
-    cat.className = 'card__cat';
-    cat.textContent = p.categoria || 'General';
-
-    const gen = document.createElement('span');
-    gen.className = 'card__gen';
-    gen.textContent = p.genero || 'Unisex';
-
-    metaTop.append(cat, gen);
-
-    const titulo = document.createElement('h2');
-    titulo.className = 'card__title';
-    titulo.textContent = p.nombre || 'Sin nombre';
-
-    const desc = document.createElement('p');
-    desc.className = 'card__desc';
-    desc.textContent = p.descripcion || '';
-
-    body.append(metaTop, titulo, desc);
-
-    const footer = document.createElement('div');
-    footer.className = 'card__footer';
-
-    const precio = document.createElement('span');
-    precio.className = 'card__precio';
-    precio.textContent = tallas.length > 1
-      ? `Desde ${formatoCOP.format(precioMin)}`
-      : formatoCOP.format(precioMin);
-
-    const tallasInfo = document.createElement('span');
-    tallasInfo.className = 'card__tallas-count';
-    tallasInfo.textContent = tallas.length > 0
-      ? `${tallas.length} presentación${tallas.length === 1 ? '' : 'es'}`
-      : 'Ver detalle';
-
-    footer.append(precio, tallasInfo);
-    body.appendChild(footer);
-    card.appendChild(body);
-
-    return card;
-  }
-
-  function actualizarVista() {
-    const q = buscarEl.value.trim().toLowerCase();
-    const cat = catEl.value;
-    const gen = generoEl.value;
-    const orden = ordenEl.value;
-
-    const filtrados = productos.filter((p) => {
-      const acordes = normalizarAcordes(p.acordes);
-      const okCat = cat === 'todas' || String(p.categoria || '').trim() === cat;
-      const okGen = gen === 'todos' || String(p.genero || '').toLowerCase() === gen.toLowerCase();
-      const okAcorde = !acordeActivo || acordes.some((a) => a.toLowerCase() === acordeActivo);
-      const texto = `${p.nombre || ''} ${p.descripcion || ''} ${p.categoria || ''} ${acordes.join(' ')}`.toLowerCase();
-      const okQ = !q || texto.includes(q);
-      return okCat && okGen && okAcorde && okQ;
-    });
-
-    filtrados.sort((a, b) => {
-      if (orden === 'nombre-asc') {
-        return String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es');
-      }
-      if (orden === 'precio-asc') {
-        return precioReferencia(a) - precioReferencia(b);
-      }
-      if (orden === 'precio-desc') {
-        return precioReferencia(b) - precioReferencia(a);
-      }
-      return Number(Boolean(b.destacado)) - Number(Boolean(a.destacado));
-    });
-
-    gridEl.innerHTML = '';
-
-    if (filtrados.length === 0) {
-      gridEl.innerHTML = '<div class="empty">No se encontraron fragancias con ese filtro.</div>';
-    } else {
-      const frag = document.createDocumentFragment();
-      filtrados.forEach((p) => frag.appendChild(renderTarjeta(p)));
-      gridEl.appendChild(frag);
-    }
-
-    const filtroTxt = acordeActivo ? ` · Acorde: ${acordeActivo}` : '';
-    contadorEl.textContent = `${filtrados.length} fragancia${filtrados.length === 1 ? '' : 's'}${filtroTxt}`;
-  }
-
-  async function init() {
-    try {
-      const res = await fetch(`${JSON_URL}?v=${Date.now()}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  let rawList = PRODUCTOS_RESPALDO;
+  try {
+    const res = await fetch(`${JSON_URL}?v=${Date.now()}`, { cache: "no-store" });
+    if (res.ok) {
       const data = await res.json();
-      productos = Array.isArray(data) ? data : (data.productos || []);
-
-      if (data.actualizado_en) {
-        const dt = new Date(data.actualizado_en);
-        if (!Number.isNaN(dt.getTime())) {
-          fechaEl.textContent = `Actualizado: ${dt.toLocaleString('es-CO')}`;
-        }
-      } else {
-        fechaEl.textContent = '';
+      if (Array.isArray(data.productos) && data.productos.length > 0) {
+        rawList = data.productos;
+        state.actualizadoEn = data.actualizado_en || "";
       }
-
-      llenarFiltros(productos);
-      sincronizarBotonesGenero();
-      actualizarVista();
-    } catch (err) {
-      console.error(err);
-      gridEl.innerHTML = '<div class="empty">No se pudo cargar productos.json.</div>';
-      fechaEl.textContent = '';
     }
+  } catch (_) {
+    // Si se abre en file:// sin servidor local, usa PRODUCTOS_RESPALDO
   }
 
-  function iniciarCarruselPromos() {
-    const slides = Array.from(document.querySelectorAll('.promo-slide'));
-    const dots = Array.from(document.querySelectorAll('.promo-dot'));
-    const prevBtn = document.getElementById('promoPrev');
-    const nextBtn = document.getElementById('promoNext');
+  state.productos = rawList.map(normalizeProduct);
+  const firstFeatured = state.productos.find((p) => p.destacado) || state.productos[0];
+  state.heroProductId = firstFeatured?.id ?? null;
 
-    if (slides.length <= 1) return;
+  renderHero();
+  renderCatalog();
+  renderBestsellers();
+  renderCart();
+}
 
-    let actual = 0;
-    let intervalo = null;
-
-    const mostrarSlide = (idx) => {
-      actual = (idx + slides.length) % slides.length;
-      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === actual));
-      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === actual));
-    };
-
-    const reiniciarAuto = () => {
-      clearInterval(intervalo);
-      intervalo = setInterval(() => mostrarSlide(actual + 1), 4500);
-    };
-
-    prevBtn?.addEventListener('click', () => {
-      mostrarSlide(actual - 1);
-      reiniciarAuto();
-    });
-
-    nextBtn?.addEventListener('click', () => {
-      mostrarSlide(actual + 1);
-      reiniciarAuto();
-    });
-
-    dots.forEach((dot) => {
-      dot.addEventListener('click', () => {
-        mostrarSlide(Number(dot.dataset.slide || 0));
-        reiniciarAuto();
-      });
-    });
-
-    reiniciarAuto();
-  }
-
-  modalEl.addEventListener('click', (e) => {
-    if (e.target === modalEl) modalEl.close();
-  });
-
-  buscarEl.addEventListener('input', actualizarVista);
-  catEl.addEventListener('change', actualizarVista);
-  generoEl.addEventListener('change', () => {
-    sincronizarBotonesGenero();
-    actualizarVista();
-  });
-  ordenEl.addEventListener('change', actualizarVista);
-
-  segButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      generoEl.value = btn.dataset.genero || 'todos';
-      sincronizarBotonesGenero();
-      actualizarVista();
-    });
-  });
-
-  limpiarEl.addEventListener('click', () => {
-    buscarEl.value = '';
-    catEl.value = 'todas';
-    generoEl.value = 'todos';
-    ordenEl.value = 'destacados';
-    acordeActivo = '';
-    llenarFiltros(productos);
-    sincronizarBotonesGenero();
-    actualizarVista();
-  });
-
-  iniciarCarruselPromos();
-  init();
-})();
+initCatalog();
