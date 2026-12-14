@@ -2,6 +2,16 @@ const WHATSAPP_NUMBER = "573154260543";
 const BRAND_NAME = "NUIT PERFUMERÍA";
 const JSON_URL = "productos.json";
 
+// Video por defecto si un perfume no tiene video propio (déjalo en "" si quieres ver su imagen cuando no tenga video)
+const DEFAULT_PERFUME_VIDEO = "img/hero_720p.mp4";
+
+// Asigna un video por cada perfume (por nombre en minúsculas o por ID)
+// Ejemplo:
+// "imagination": "img/imagination.mp4",
+// "emir korbaj": "img/emir_korbaj.mp4",
+// 37: "img/imagination.mp4"
+const PERFUME_VIDEOS = {};
+
 // Respaldo inicial por si se abre index.html directamente desde el disco sin servidor
 const PRODUCTOS_RESPALDO = [
   {
@@ -47,6 +57,7 @@ const els = {
   heroTopNotes: document.getElementById("heroTopNotes"),
   heroHeartNotes: document.getElementById("heroHeartNotes"),
   heroBaseNotes: document.getElementById("heroBaseNotes"),
+  heroMainVideo: document.getElementById("heroMainVideo"),
   heroMainImg: document.getElementById("heroMainImg"),
   heroShowcaseList: document.getElementById("heroShowcaseList"),
   searchInput: document.getElementById("searchInput"),
@@ -96,6 +107,7 @@ function normalizeProduct(raw) {
 
   const imagen = String(raw.imagen || "").trim();
   const imagenAcordes = String(raw.imagen_acordes || "").trim();
+  const video = String(raw.video || "").trim();
 
   return {
     id: raw.id,
@@ -108,6 +120,7 @@ function normalizeProduct(raw) {
     agotado: Boolean(raw.agotado),
     imagen,
     imagenAcordes,
+    video,
     presentaciones,
     precioBase: presentaciones[0]?.precio ?? Number(raw.precio ?? 0),
     acordes
@@ -119,6 +132,30 @@ function getProductImage(prod, preferAcordes = false) {
     return prod.imagenAcordes;
   }
   return prod.imagen || prod.imagenAcordes || "img/logo8.png";
+}
+
+function getProductVideo(prod) {
+  if (!prod) return DEFAULT_PERFUME_VIDEO;
+  if (prod.video) return prod.video;
+  if (PERFUME_VIDEOS[prod.id]) return PERFUME_VIDEOS[prod.id];
+  const keyName = String(prod.nombre || "").trim().toLowerCase();
+  if (PERFUME_VIDEOS[keyName]) return PERFUME_VIDEOS[keyName];
+  return DEFAULT_PERFUME_VIDEO;
+}
+
+function showHeroFallbackImage(prod, showAcordes) {
+  if (els.heroMainVideo) {
+    els.heroMainVideo.pause();
+    els.heroMainVideo.removeAttribute("src");
+    els.heroMainVideo.hidden = true;
+  }
+  if (els.heroMainImg) {
+    els.heroMainImg.hidden = false;
+    els.heroMainImg.src = getProductImage(prod, showAcordes);
+    els.heroMainImg.alt = showAcordes
+      ? `Acordes de ${prod.nombre}`
+      : `${prod.nombre} — ${BRAND_NAME}`;
+  }
 }
 
 function getProductById(id) {
@@ -146,19 +183,34 @@ function renderHero() {
   };
 
   const showAcordes = state.heroViewMode === "acordes" && Boolean(activeProd.imagenAcordes);
-  const activeImgSrc = getProductImage(activeProd, showAcordes);
+  const videoSrc = !showAcordes ? getProductVideo(activeProd) : "";
 
   els.heroKicker.textContent = `${BRAND_NAME} · ${activeProd.categoria}`;
   els.heroTitle.textContent = activeProd.nombre;
   els.heroPrice.textContent = formatCOP(currentPres.precio);
   els.heroStockTag.textContent = activeProd.agotado ? "Agotado" : "Disponible";
   els.heroAddBtn.disabled = Boolean(activeProd.agotado);
-
-  els.heroMainImg.src = activeImgSrc;
-  els.heroMainImg.alt = showAcordes
-    ? `Acordes de ${activeProd.nombre}`
-    : `${activeProd.nombre} — ${BRAND_NAME}`;
   els.heroAtmosphere.style.backgroundImage = `url("${getProductImage(activeProd, false)}")`;
+
+  if (videoSrc && els.heroMainVideo) {
+    if (els.heroMainImg) els.heroMainImg.hidden = true;
+    els.heroMainVideo.hidden = false;
+
+    const currentSrc = els.heroMainVideo.getAttribute("data-src") || "";
+    if (currentSrc !== videoSrc) {
+      els.heroMainVideo.setAttribute("data-src", videoSrc);
+      els.heroMainVideo.src = videoSrc;
+      els.heroMainVideo.load();
+    }
+
+    els.heroMainVideo.onerror = () => {
+      showHeroFallbackImage(activeProd, showAcordes);
+    };
+
+    els.heroMainVideo.play()?.catch(() => {});
+  } else {
+    showHeroFallbackImage(activeProd, showAcordes);
+  }
 
   // Muestra acordes si existen en el JSON, o extracto de la descripción de la BD
   if (activeProd.acordes.length > 0) {
@@ -190,7 +242,7 @@ function renderHero() {
     const acordesBtn = document.createElement("button");
     acordesBtn.type = "button";
     acordesBtn.className = `size-pill ${state.heroViewMode === "acordes" ? "is-active" : ""}`;
-    acordesBtn.textContent = state.heroViewMode === "acordes" ? "Ver frasco" : "Ver acordes";
+    acordesBtn.textContent = state.heroViewMode === "acordes" ? "Ver video/frasco" : "Ver acordes";
     acordesBtn.addEventListener("click", () => {
       state.heroViewMode = state.heroViewMode === "acordes" ? "perfume" : "acordes";
       renderHero();
