@@ -259,16 +259,7 @@ input {
 }
 
 .hero-atmosphere {
-  position: absolute;
-  inset: -8%;
-  z-index: 0;
-  background-size: cover;
-  background-position: center;
-  opacity: 0.2;
-  filter: blur(24px) saturate(1.35);
-  animation: heroAmbientDrift 16s ease-in-out infinite alternate;
-  transition: background-image 0.45s ease;
-  pointer-events: none;
+  display: none;
 }
 
 .hero-video-bg {
@@ -489,33 +480,71 @@ input {
   pointer-events: none;
 }
 
+/* Fondo de video limpio con viñeta suave para mantener el contraste */
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.hero-video.is-visible {
+  opacity: 0.72; /* Más presencia del video sin perder lectura */
+}
+
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(212, 175, 55, 0.12), transparent 55%),
+    linear-gradient(90deg, rgba(10, 10, 10, 0.78) 0%, rgba(10, 10, 10, 0.25) 50%, rgba(10, 10, 10, 0.78) 100%),
+    linear-gradient(180deg, rgba(10, 10, 10, 0.45) 0%, rgba(10, 10, 10, 0.15) 55%, #0A0A0A 100%);
+  pointer-events: none;
+}
+
+/* Centro limpio: frasco flotando sin caja cuadrada ni borde */
+.hero__halo {
+  position: absolute;
+  width: min(380px, 78vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(212, 175, 55, 0.14) 38%, transparent 72%);
+  filter: blur(12px);
+  pointer-events: none;
+}
+
 .hero__stage {
   position: relative;
-  width: min(360px, 82vw);
+  width: min(370px, 82vw);
   aspect-ratio: 1 / 1;
-  border-radius: var(--radius-lg);
-  padding: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
-  border: 1px solid var(--border-gold);
-  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.75);
-  overflow: hidden;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
 }
 
 .hero__img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: var(--radius-md);
+  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.75));
   animation: heroBottleFloat 5.5s ease-in-out infinite;
   transition: transform 0.35s ease, opacity 0.25s ease;
 }
 
 .hero__stage:hover .hero__img {
-  transform: scale(1.04);
+  transform: scale(1.04) translateY(-4px);
 }
+
+
+
 
 .hero__list-title {
   margin: 0 0 12px;
