@@ -6,10 +6,6 @@ const JSON_URL = "productos.json";
 const DEFAULT_PERFUME_VIDEO = "img/hero_720p.mp4";
 
 // Asigna un video por cada perfume (por nombre en minúsculas o por ID)
-// Ejemplo:
-// "imagination": "img/imagination.mp4",
-// "emir korbaj": "img/emir_korbaj.mp4",
-// 37: "img/imagination.mp4"
 const PERFUME_VIDEOS = {
   "yara elixir": "img/yara_elixir.mp4",
   "thank u next": "img/thank_u_next.mp4"
@@ -34,6 +30,8 @@ const PRODUCTOS_RESPALDO = [
   }
 ];
 
+window.PRODUCTOS_RESPALDO = PRODUCTOS_RESPALDO;
+
 const state = {
   productos: [],
   actualizadoEn: "",
@@ -49,6 +47,8 @@ const state = {
 const els = {
   header: document.getElementById("siteHeader"),
   btnFocusSearch: document.getElementById("btnFocusSearch"),
+  heroBgVideoA: document.getElementById("heroBgVideoA"),
+  heroBgVideoB: document.getElementById("heroBgVideoB"),
   heroAtmosphere: document.getElementById("heroAtmosphere"),
   heroKicker: document.getElementById("heroKicker"),
   heroTitle: document.getElementById("heroTitle"),
@@ -60,8 +60,6 @@ const els = {
   heroTopNotes: document.getElementById("heroTopNotes"),
   heroHeartNotes: document.getElementById("heroHeartNotes"),
   heroBaseNotes: document.getElementById("heroBaseNotes"),
-  heroMainVideo: document.getElementById("heroMainVideo"),
-  heroMainImg: document.getElementById("heroMainImg"),
   heroShowcaseList: document.getElementById("heroShowcaseList"),
   searchInput: document.getElementById("searchInput"),
   genderFilters: document.getElementById("genderFilters"),
@@ -82,6 +80,9 @@ const els = {
   btnClearCart: document.getElementById("btnClearCart"),
   currentYear: document.getElementById("currentYear")
 };
+
+let activeBgSlot = "A";
+let currentHeroVideoUrl = "";
 
 function formatCOP(value) {
   const num = Number(value || 0);
@@ -146,19 +147,36 @@ function getProductVideo(prod) {
   return DEFAULT_PERFUME_VIDEO;
 }
 
-function showHeroFallbackImage(prod, showAcordes) {
-  if (els.heroMainVideo) {
-    els.heroMainVideo.pause();
-    els.heroMainVideo.removeAttribute("src");
-    els.heroMainVideo.removeAttribute("data-src");
-    els.heroMainVideo.hidden = true;
-  }
-  if (els.heroMainImg) {
-    els.heroMainImg.hidden = false;
-    els.heroMainImg.src = getProductImage(prod, showAcordes);
-    els.heroMainImg.alt = showAcordes
-      ? `Acordes de ${prod.nombre}`
-      : `${prod.nombre} — ${BRAND_NAME}`;
+function setHeroBackgroundVideo(videoSrc) {
+  const vidA = els.heroBgVideoA;
+  const vidB = els.heroBgVideoB;
+  if (!vidA || !vidB || !videoSrc) return;
+  if (currentHeroVideoUrl === videoSrc) return;
+
+  currentHeroVideoUrl = videoSrc;
+  const incoming = activeBgSlot === "A" ? vidB : vidA;
+  const outgoing = activeBgSlot === "A" ? vidA : vidB;
+
+  incoming.src = videoSrc;
+  incoming.load();
+
+  const revealIncoming = () => {
+    incoming.play()?.catch(() => {});
+    incoming.classList.add("is-active");
+    outgoing.classList.remove("is-active");
+    activeBgSlot = activeBgSlot === "A" ? "B" : "A";
+  };
+
+  if (incoming.readyState >= 2) {
+    revealIncoming();
+  } else {
+    incoming.addEventListener("canplay", revealIncoming, { once: true });
+    incoming.onerror = () => {
+      if (videoSrc !== DEFAULT_PERFUME_VIDEO && DEFAULT_PERFUME_VIDEO) {
+        currentHeroVideoUrl = "";
+        setHeroBackgroundVideo(DEFAULT_PERFUME_VIDEO);
+      }
+    };
   }
 }
 
@@ -187,36 +205,16 @@ function renderHero() {
   };
 
   const showAcordes = state.heroViewMode === "acordes" && Boolean(activeProd.imagenAcordes);
-  const videoSrc = !showAcordes ? getProductVideo(activeProd) : "";
+  const videoSrc = getProductVideo(activeProd) || DEFAULT_PERFUME_VIDEO;
 
   els.heroKicker.textContent = `${BRAND_NAME} · ${activeProd.categoria}`;
   els.heroTitle.textContent = activeProd.nombre;
   els.heroPrice.textContent = formatCOP(currentPres.precio);
   els.heroStockTag.textContent = activeProd.agotado ? "Agotado" : "Disponible";
   els.heroAddBtn.disabled = Boolean(activeProd.agotado);
-  els.heroAtmosphere.style.backgroundImage = `url("${getProductImage(activeProd, false)}")`;
 
-  if (videoSrc && els.heroMainVideo) {
-    if (els.heroMainImg) els.heroMainImg.hidden = true;
-    els.heroMainVideo.hidden = false;
+  setHeroBackgroundVideo(videoSrc);
 
-    const currentSrc = els.heroMainVideo.getAttribute("data-src") || "";
-    if (currentSrc !== videoSrc) {
-      els.heroMainVideo.setAttribute("data-src", videoSrc);
-      els.heroMainVideo.src = videoSrc;
-      els.heroMainVideo.load();
-    }
-
-    els.heroMainVideo.onerror = () => {
-      showHeroFallbackImage(activeProd, showAcordes);
-    };
-
-    els.heroMainVideo.play()?.catch(() => {});
-  } else {
-    showHeroFallbackImage(activeProd, showAcordes);
-  }
-
-  // Muestra acordes si existen en el JSON, o extracto de la descripción de la BD
   if (activeProd.acordes.length > 0) {
     els.heroTopNotes.textContent = activeProd.acordes.slice(0, 2).join(", ") || activeProd.categoria;
     els.heroHeartNotes.textContent = activeProd.acordes.slice(2, 5).join(", ") || activeProd.nombre;
@@ -224,11 +222,12 @@ function renderHero() {
     els.heroTopNotes.textContent = `${activeProd.categoria} · ${activeProd.genero.toUpperCase()}`;
     els.heroHeartNotes.textContent = activeProd.descripcion || "Fragancia seleccionada de colección";
   }
-  els.heroBaseNotes.textContent = activeProd.imagenAcordes
-    ? "Incluye ficha visual de acordes en el catálogo"
-    : `Presentación principal: ${currentPres.ml}`;
+  els.heroBaseNotes.textContent = showAcordes
+    ? "Vista de acordes olfativos activa"
+    : activeProd.imagenAcordes
+      ? "Incluye ficha visual de acordes en el catálogo"
+      : `Presentación principal: ${currentPres.ml}`;
 
-  // Selectores de tamaño + botón para alternar vista de acordes si tiene imagen_acordes
   els.heroSizes.innerHTML = "";
   activeProd.presentaciones.forEach((pres, idx) => {
     const btn = document.createElement("button");
@@ -246,7 +245,7 @@ function renderHero() {
     const acordesBtn = document.createElement("button");
     acordesBtn.type = "button";
     acordesBtn.className = `size-pill ${state.heroViewMode === "acordes" ? "is-active" : ""}`;
-    acordesBtn.textContent = state.heroViewMode === "acordes" ? "Ver frasco" : "Ver acordes";
+    acordesBtn.textContent = state.heroViewMode === "acordes" ? "Ver video" : "Ver acordes";
     acordesBtn.addEventListener("click", () => {
       state.heroViewMode = state.heroViewMode === "acordes" ? "perfume" : "acordes";
       renderHero();
@@ -329,6 +328,7 @@ function renderCatalog() {
     const pres = prod.presentaciones[0] || { ml: "50 ml", precio: prod.precioBase };
     const card = document.createElement("article");
     card.className = "product-card";
+    card.setAttribute("data-product-id", String(prod.id));
     card.innerHTML = `
       <div class="product-card__media">
         <span class="product-card__ml">${pres.ml}</span>
@@ -418,6 +418,8 @@ function addToCart(product, presentation) {
   renderCart();
   openCart();
 }
+
+window.addToCart = addToCart;
 
 function updateCartQty(key, delta) {
   const idx = state.cart.findIndex((item) => item.key === key);
@@ -636,12 +638,61 @@ function initHeroParticles() {
   requestAnimationFrame(tick);
 }
 
+function initHeroDepthOnScroll() {
+  const heroSection = document.querySelector(".hero-section");
+  const heroGrid = document.querySelector(".hero__grid");
+  const heroVideoStage = document.querySelector(".hero-video-stage");
+
+  if (!heroSection || (!heroGrid && !heroVideoStage)) return;
+
+  let ticking = false;
+
+  function updateDepth() {
+    const heroHeight = heroSection.offsetHeight || window.innerHeight || 800;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const progress = Math.min(Math.max(scrollY / heroHeight, 0), 1);
+
+    const gridScale = 1 - progress * 0.06;
+    const gridTranslateY = progress * 36;
+    const gridOpacity = 1 - progress * 0.45;
+
+    const stageScale = 1 - progress * 0.04;
+    const brightness = 1 - progress * 0.35;
+
+    if (heroGrid) {
+      heroGrid.style.transform = `translate3d(0, ${gridTranslateY.toFixed(1)}px, 0) scale(${gridScale.toFixed(4)})`;
+      heroGrid.style.opacity = gridOpacity.toFixed(3);
+    }
+
+    if (heroVideoStage) {
+      heroVideoStage.style.transform = `scale(${stageScale.toFixed(4)})`;
+      heroVideoStage.style.filter = `brightness(${brightness.toFixed(3)})`;
+    }
+
+    ticking = false;
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateDepth);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+
+  updateDepth();
+}
+
 async function initCatalog() {
   if (els.currentYear) {
     els.currentYear.textContent = String(new Date().getFullYear());
   }
   bindEvents();
   initHeroParticles();
+  initHeroDepthOnScroll();
 
   let rawList = PRODUCTOS_RESPALDO;
   try {
