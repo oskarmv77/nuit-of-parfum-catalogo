@@ -747,4 +747,100 @@ async function initCatalog() {
   renderCart();
 }
 
+(() => {
+  const PROMO_STORAGE_KEY = "nuit_combo_promo_seen_session";
+
+  function buildPromoModal() {
+    if (document.getElementById("nuitComboPromoBackdrop")) return;
+
+    const backdrop = document.createElement("div");
+    backdrop.id = "nuitComboPromoBackdrop";
+    backdrop.className = "nuit-promo-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-labelledby", "nuitPromoTitle");
+
+    backdrop.innerHTML = `
+      <div class="nuit-promo-card">
+        <button type="button" class="nuit-promo-close" id="nuitPromoCloseBtn" aria-label="Cerrar anuncio">✕</button>
+        <div class="nuit-promo-badge">✦ Promoción Especial · Combos</div>
+        <h2 class="nuit-promo-title" id="nuitPromoTitle">Colección en Combo</h2>
+        <div class="nuit-promo-highlight">
+          <span class="nuit-promo-deal">3 PERFUMES DE 50 ML × $ 90.000</span>
+          <span class="nuit-promo-sub"><s>$ 105.000</s> Ahorra $ 15.000 ($ 30.000 c/u)</span>
+        </div>
+        <ul class="nuit-promo-perks">
+          <li><span>✓</span> Combínalos como quieras: Diseñador, Árabes o Nicho</li>
+          <li><span>✓</span> Ideales para uso diario, regalo o emprender</li>
+          <li><span>✓</span> Sujeto a fragancias disponibles en catálogo</li>
+        </ul>
+        <div class="nuit-promo-actions">
+          <button type="button" class="btn-pill-primary btn-full" id="nuitPromoCatalogBtn">
+            Elegir mis 3 perfumes en el catálogo
+          </button>
+          <button type="button" class="nuit-promo-secondary" id="nuitPromoWaBtn">
+            Pedir combo de 3 × $ 90.000 por WhatsApp
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    const closeModal = () => {
+      backdrop.classList.remove("is-open");
+      try {
+        sessionStorage.setItem(PROMO_STORAGE_KEY, "1");
+      } catch (_) {}
+    };
+
+    const openModal = () => {
+      backdrop.classList.add("is-open");
+    };
+
+    document.getElementById("nuitPromoCloseBtn")?.addEventListener("click", closeModal);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && backdrop.classList.contains("is-open")) {
+        closeModal();
+      }
+    });
+
+    document.getElementById("nuitPromoCatalogBtn")?.addEventListener("click", () => {
+      closeModal();
+      document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("nuitPromoWaBtn")?.addEventListener("click", () => {
+      const phone = typeof WHATSAPP_NUMBER !== "undefined" ? WHATSAPP_NUMBER : "573154260543";
+      const brand = typeof BRAND_NAME !== "undefined" ? BRAND_NAME : "NUIT PERFUMERÍA";
+      const text = encodeURIComponent(
+        `Hola *${brand}*, quiero aprovechar la promoción de *3 perfumes de 50 ml por $ 90.000*. ¿Me ayudas a elegir las fragancias?`
+      );
+      closeModal();
+      window.open(`https://wa.me/${phone}?text=${text}`, "_blank", "noopener,noreferrer");
+    });
+
+    let alreadyShown = false;
+    try {
+      alreadyShown = sessionStorage.getItem(PROMO_STORAGE_KEY) === "1";
+    } catch (_) {}
+
+    if (!alreadyShown) {
+      window.setTimeout(openModal, 700);
+    }
+
+    window.openNuitComboPromo = openModal;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", buildPromoModal);
+  } else {
+    buildPromoModal();
+  }
+})();
+
 initCatalog();

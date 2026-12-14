@@ -569,7 +569,7 @@
         genero: normalizeGenderChoice(p.genero) || "unisex",
         agotado: Boolean(p.agotado),
         precioBase: basePrice,
-        presentaciones,
+        presentaciones: presentations,
         acordes: notes,
         descripcion: String(p.descripcion || "").trim(),
         imagen: String(p.imagen || p.imagen_acordes || "img/logo8.png").trim()
