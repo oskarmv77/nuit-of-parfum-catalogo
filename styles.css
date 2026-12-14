@@ -801,20 +801,21 @@ input {
 
 .product-card__media {
   position: relative;
-  aspect-ratio: 4 / 3;
-  background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.16), #0a0a0c 78%);
+  aspect-ratio: 1 / 1;
+  background: #F9F7F2;
+  border-bottom: 1px solid rgba(20, 20, 22, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 14px;
   overflow: hidden;
 }
-
 .product-card__img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: darken;
+  mix-blend-mode: normal;
+  filter: none;
   transition: transform 0.35s ease;
 }
 
