@@ -4,9 +4,8 @@ const JSON_URL = "productos.json";
 
 // Coloca aquí tus archivos de video locales (por ejemplo en img/ o videos/)
 const HERO_VIDEOS = [
-  "img/fondo1.mp4",
-  "img/fondo2.mp4",
-  "img/fondo3.mp4"
+  "img/hero_720p.mp4",
+ 
 ];
 
 // Respaldo inicial por si se abre index.html directamente desde el disco sin servidor
