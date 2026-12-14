@@ -20,6 +20,14 @@ function extractJsonObject(rawText) {
   throw new Error("No se pudo interpretar la respuesta JSON del modelo.");
 }
 
+function normalizeGender(rawGender) {
+  const g = String(rawGender || "").trim().toLowerCase();
+  if (g.includes("masc") || g.includes("hombre") || g === "m") return "hombre";
+  if (g.includes("fem") || g.includes("mujer") || g === "f") return "mujer";
+  if (g.includes("unisex")) return "unisex";
+  return "";
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Método no permitido" });
@@ -36,6 +44,13 @@ export default async function handler(req, res) {
   try {
     const { messages = [], profile = {}, catalog = [] } = req.body || {};
 
+    const normalizedProfile = {
+      ...(profile && typeof profile === "object" ? profile : {}),
+      genero:
+        normalizeGender(profile?.genero || profile?.Genero || "") ||
+        String(profile?.genero || "").trim()
+    };
+
     const availableCatalog = (Array.isArray(catalog) ? catalog : [])
       .filter((item) => item && !item.agotado)
       .slice(0, 100)
@@ -43,46 +58,42 @@ export default async function handler(req, res) {
         id: String(item.id ?? item.nombre ?? ""),
         nombre: String(item.nombre || "").trim(),
         categoria: String(item.categoria || "").trim(),
-        genero: String(item.genero || "").trim(),
+        genero: normalizeGender(item.genero) || String(item.genero || "unisex").trim().toLowerCase(),
         agotado: false,
-        precioBase: Number(item.precioBase || 0),
+        precioBase: Number(item.precioBase || item.precio || 35000),
         presentaciones: Array.isArray(item.presentaciones) ? item.presentaciones : [],
         acordes: Array.isArray(item.acordes) ? item.acordes : [],
         descripcion: String(item.descripcion || "").trim()
       }))
       .filter((item) => item.id && item.nombre);
 
-    const validIds = new Set(availableCatalog.map((item) => item.id));
+    const catalogById = new Map(availableCatalog.map((item) => [item.id, item]));
+    const targetGender = normalizeGender(normalizedProfile.genero);
 
     const systemInstruction = `
 Eres NUIT SCENT AI, perfumista profesional y asesor de lujo de NUIT PERFUMERÍA.
-Tu misión es asesorar al cliente con elegancia, calidez y criterio olfativo, analizando:
-- Gustos y preferencias olfativas, familia aromática favorita y perfumes favoritos.
-- Clima, ubicación, temperatura y humedad.
-- Ocasión de uso y horario (día, noche, oficina, evento, diario).
-- Duración y proyección deseadas.
-- Presupuesto.
+Tu misión es seleccionar el ÚNICO perfume más compatible del CATALOGO_DISPONIBLE según las respuestas del cliente (género, familias olfativas, intensidad, estación y momento del día).
 
 REGLAS ESTRICTAS DE CATÁLOGO:
 1. SOLO puedes recomendar fragancias presentes en CATALOGO_DISPONIBLE.
 2. NUNCA inventes nombres, precios, presentaciones, notas/acordes ni disponibilidad.
-3. Cuando entregues recomendaciones, selecciona los 3 perfumes más compatibles de CATALOGO_DISPONIBLE.
-4. Responde SIEMPRE en español con tono refinado y útil.
+3. Entrega ÚNICAMENTE 1 perfume en "recommendations" (el que mejor calce con el perfil).
+4. Si PERFIL_ACTUAL indica un género ("hombre", "mujer" o "unisex"), respeta estrictamente ese género (o "unisex" si aplica).
+5. Responde SIEMPRE en español con tono refinado y útil.
 
 Responde ÚNICAMENTE con un JSON válido con esta estructura:
 {
-  "reply": "Mensaje breve y cercano del asesor perfumista",
-  "quickOptions": ["Opción 1", "Opción 2", "Opción 3"],
+  "reply": "Mensaje breve explicando por qué este perfume encaja con el perfil",
+  "quickOptions": [],
   "recommendations": [
     {
       "id": "id exacto del producto en CATALOGO_DISPONIBLE",
       "duracionEstimada": "Ej. 8–10 hrs en piel",
       "proyeccionEstimada": "Ej. Moderada a alta",
-      "motivo": "Explicación personalizada conectando sus gustos, clima, ocasión o presupuesto"
+      "motivo": "Explicación personalizada conectando sus respuestas con el perfume"
     }
   ]
 }
-Si aún conviene hacer una pregunta clave antes de cerrar el top 3, deja "recommendations": [] y propón 3 o 4 opciones breves en "quickOptions". Cuando entregues el top 3, incluye hasta 3 objetos en "recommendations".
 `.trim();
 
     const formattedContents = [
@@ -90,7 +101,7 @@ Si aún conviene hacer una pregunta clave antes de cerrar el top 3, deja "recomm
         role: "user",
         parts: [
           {
-            text: `PERFIL_ACTUAL: ${JSON.stringify(profile)}\nCATALOGO_DISPONIBLE: ${JSON.stringify(availableCatalog)}`
+            text: `PERFIL_ACTUAL: ${JSON.stringify(normalizedProfile)}\nCATALOGO_DISPONIBLE: ${JSON.stringify(availableCatalog)}`
           }
         ]
       },
@@ -98,7 +109,7 @@ Si aún conviene hacer una pregunta clave antes de cerrar el top 3, deja "recomm
         role: "model",
         parts: [
           {
-            text: '{"reply":"Entendido. Analizaré exclusivamente las fragancias disponibles de NUIT PERFUMERÍA.","quickOptions":[],"recommendations":[]}'
+            text: '{"reply":"Entendido. Elegiré un único perfume disponible del catálogo que mejor cumpla con el perfil.","quickOptions":[],"recommendations":[]}'
           }
         ]
       },
@@ -140,8 +151,16 @@ Si aún conviene hacer una pregunta clave antes de cerrar el top 3, deja "recomm
     const parsed = extractJsonObject(rawText);
 
     const sanitizedRecs = (Array.isArray(parsed.recommendations) ? parsed.recommendations : [])
-      .filter((rec) => rec && validIds.has(String(rec.id)))
-      .slice(0, 3)
+      .filter((rec) => {
+        const prod = rec && catalogById.get(String(rec.id));
+        if (!prod) return false;
+        if (!targetGender) return true;
+        if (targetGender === "hombre") return prod.genero === "hombre" || prod.genero === "unisex";
+        if (targetGender === "mujer") return prod.genero === "mujer" || prod.genero === "unisex";
+        if (targetGender === "unisex") return prod.genero === "unisex";
+        return true;
+      })
+      .slice(0, 1)
       .map((rec) => ({
         id: String(rec.id),
         duracionEstimada: String(rec.duracionEstimada || "6–9 hrs"),
@@ -152,10 +171,8 @@ Si aún conviene hacer una pregunta clave antes de cerrar el top 3, deja "recomm
       }));
 
     return res.status(200).json({
-      reply: String(parsed.reply || "¿Qué estilo de aroma buscas hoy?"),
-      quickOptions: Array.isArray(parsed.quickOptions)
-        ? parsed.quickOptions.slice(0, 4).map(String)
-        : [],
+      reply: String(parsed.reply || "Este es el perfume disponible más afín a tu búsqueda."),
+      quickOptions: [],
       recommendations: sanitizedRecs
     });
   } catch (err) {

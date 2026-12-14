@@ -80,30 +80,10 @@
   </header>
 
   <main>
-    <!-- Hero Section editorial con video de fondo a pantalla completa -->
+    <!-- Hero Section editorial con video contenido en el espacio central -->
     <section class="hero-section" id="hero" aria-label="Fragancia estrella">
-      <div class="hero-video-stage" aria-hidden="true">
-        <video
-          id="heroBgVideoA"
-          class="hero-bg-video is-active"
-          muted
-          loop
-          playsinline
-          autoplay
-          preload="auto"
-        ></video>
-        <video
-          id="heroBgVideoB"
-          class="hero-bg-video"
-          muted
-          loop
-          playsinline
-          preload="auto"
-        ></video>
-      </div>
       <div class="hero-atmosphere" id="heroAtmosphere"></div>
       <canvas class="hero-particles" id="heroParticles" aria-hidden="true"></canvas>
-      <div class="hero-vignette"></div>
 
       <div class="container hero__grid">
         <!-- Columna izquierda -->
@@ -147,8 +127,28 @@
           </div>
         </div>
 
-        <!-- Espacio central abierto para que el video de fondo luzca sin recuadros -->
-        <div class="hero__center" aria-hidden="true"></div>
+        <!-- Espacio central con el video limitado a su recuadro -->
+        <div class="hero__center" aria-label="Video de fragancia">
+          <div class="hero-video-stage">
+            <video
+              id="heroBgVideoA"
+              class="hero-bg-video is-active"
+              muted
+              loop
+              playsinline
+              autoplay
+              preload="auto"
+            ></video>
+            <video
+              id="heroBgVideoB"
+              class="hero-bg-video"
+              muted
+              loop
+              playsinline
+              preload="auto"
+            ></video>
+          </div>
+        </div>
 
         <!-- Columna derecha: lista vertical interactiva -->
         <aside class="hero__right" aria-label="Perfumes destacados">

@@ -2,13 +2,17 @@ const WHATSAPP_NUMBER = "573154260543";
 const BRAND_NAME = "NUIT PERFUMERÍA";
 const JSON_URL = "productos.json";
 
-// Video por defecto si un perfume no tiene video propio (déjalo en "" si quieres ver su imagen cuando no tenga video)
-const DEFAULT_PERFUME_VIDEO = "img/hero_720p.mp4";
+// Video por defecto si una fragancia no tiene video propio asignado
+const DEFAULT_PERFUME_VIDEO = "img/imagination.mp4";
 
 // Asigna un video por cada perfume (por nombre en minúsculas o por ID)
 const PERFUME_VIDEOS = {
-  "yara elixir": "img/yara_elixir.mp4",
-  "thank u next": "img/thank_u_next.mp4"
+  "imagination": "img/imagination.mp4",
+  "nitro red": "img/nitro_red.mp4",
+  "kayali marshmallow": "img/kayali_marshmallow.mp4",
+  "silver mountain": "img/silver_mountain.mp4",
+  "thank u next": "img/thank_u_next.mp4",
+  "yara elixir": "img/yara_elixir.mp4"
 };
 
 // Respaldo inicial por si se abre index.html directamente desde el disco sin servidor
@@ -157,11 +161,17 @@ function setHeroBackgroundVideo(videoSrc) {
   const incoming = activeBgSlot === "A" ? vidB : vidA;
   const outgoing = activeBgSlot === "A" ? vidA : vidB;
 
+  incoming.muted = true;
+  incoming.defaultMuted = true;
+  incoming.playsInline = true;
   incoming.src = videoSrc;
   incoming.load();
 
   const revealIncoming = () => {
-    incoming.play()?.catch(() => {});
+    const playPromise = incoming.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {});
+    }
     incoming.classList.add("is-active");
     outgoing.classList.remove("is-active");
     activeBgSlot = activeBgSlot === "A" ? "B" : "A";
@@ -170,7 +180,7 @@ function setHeroBackgroundVideo(videoSrc) {
   if (incoming.readyState >= 2) {
     revealIncoming();
   } else {
-    incoming.addEventListener("canplay", revealIncoming, { once: true });
+    incoming.addEventListener("loadeddata", revealIncoming, { once: true });
     incoming.onerror = () => {
       if (videoSrc !== DEFAULT_PERFUME_VIDEO && DEFAULT_PERFUME_VIDEO) {
         currentHeroVideoUrl = "";
@@ -185,6 +195,25 @@ function getProductById(id) {
 }
 
 function getHeroPool() {
+  const ordenDestacados = [
+    "imagination",
+    "nitro red",
+    "kayali marshmallow",
+    "silver mountain",
+    "thank u next",
+    "yara elixir"
+  ];
+
+  const elegidos = ordenDestacados
+    .map((nombre) =>
+      state.productos.find((p) => p.nombre.trim().toLowerCase() === nombre)
+    )
+    .filter(Boolean);
+
+  if (elegidos.length > 0) {
+    return elegidos.slice(0, 6);
+  }
+
   const destacados = state.productos.filter((p) => p.destacado);
   const base = destacados.length > 0 ? destacados : state.productos;
   return base.slice(0, 6);
@@ -709,8 +738,8 @@ async function initCatalog() {
   }
 
   state.productos = rawList.map(normalizeProduct);
-  const firstFeatured = state.productos.find((p) => p.destacado) || state.productos[0];
-  state.heroProductId = firstFeatured?.id ?? null;
+  const pool = getHeroPool();
+  state.heroProductId = pool[0]?.id ?? state.productos[0]?.id ?? null;
 
   renderHero();
   renderCatalog();
