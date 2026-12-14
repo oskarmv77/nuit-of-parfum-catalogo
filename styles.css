@@ -801,13 +801,12 @@ input {
 
 .product-card__media {
   position: relative;
-  aspect-ratio: 1 / 1;
-  background: #F9F7F2;
-  border-bottom: 1px solid rgba(20, 20, 22, 0.08);
+  aspect-ratio: 4 / 3;
+  background: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding: 16px 16px 8px;
   overflow: hidden;
 }
 .product-card__img {
@@ -818,7 +817,6 @@ input {
   filter: none;
   transition: transform 0.35s ease;
 }
-
 .product-card:hover .product-card__img {
   transform: scale(1.06);
 }
