@@ -2,12 +2,6 @@ const WHATSAPP_NUMBER = "573154260543";
 const BRAND_NAME = "NUIT PERFUMERÍA";
 const JSON_URL = "productos.json";
 
-// Coloca aquí tus archivos de video locales (por ejemplo en img/ o videos/)
-const HERO_VIDEOS = [
-  "img/hero_720p.mp4",
- 
-];
-
 // Respaldo inicial por si se abre index.html directamente desde el disco sin servidor
 const PRODUCTOS_RESPALDO = [
   {
@@ -529,56 +523,6 @@ function bindEvents() {
   });
 }
 
-function initHeroVideoLoop() {
-  const vidA = document.getElementById("heroVideoA");
-  const vidB = document.getElementById("heroVideoB");
-  if (!vidA || !vidB || !Array.isArray(HERO_VIDEOS) || HERO_VIDEOS.length === 0) return;
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
-
-  let activeEl = vidA;
-  let standbyEl = vidB;
-  let currentIdx = 0;
-
-  function playOnElement(el, src) {
-    el.src = src;
-    el.load();
-    const playPromise = el.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        // Algunos navegadores bloquean autoplay hasta interacción o ahorro de datos
-      });
-    }
-  }
-
-  function advanceToNextVideo() {
-    if (HERO_VIDEOS.length === 1) {
-      activeEl.currentTime = 0;
-      activeEl.play()?.catch(() => {});
-      return;
-    }
-
-    currentIdx = (currentIdx + 1) % HERO_VIDEOS.length;
-    playOnElement(standbyEl, HERO_VIDEOS[currentIdx]);
-
-    standbyEl.classList.add("is-visible");
-    activeEl.classList.remove("is-visible");
-
-    const prevEl = activeEl;
-    activeEl = standbyEl;
-    standbyEl = prevEl;
-  }
-
-  vidA.addEventListener("ended", advanceToNextVideo);
-  vidB.addEventListener("ended", advanceToNextVideo);
-  vidA.addEventListener("error", advanceToNextVideo);
-  vidB.addEventListener("error", advanceToNextVideo);
-
-  playOnElement(activeEl, HERO_VIDEOS[0]);
-}
-
 function initHeroParticles() {
   const canvas = document.getElementById("heroParticles");
   const hero = document.getElementById("hero");
@@ -641,7 +585,6 @@ async function initCatalog() {
     els.currentYear.textContent = String(new Date().getFullYear());
   }
   bindEvents();
-  initHeroVideoLoop();
   initHeroParticles();
 
   let rawList = PRODUCTOS_RESPALDO;
