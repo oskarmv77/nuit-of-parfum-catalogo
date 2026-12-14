@@ -552,5 +552,62 @@ async function initCatalog() {
   renderBestsellers();
   renderCart();
 }
+function initHeroParticles() {
+  const canvas = document.getElementById("heroParticles");
+  const hero = document.getElementById("hero");
+  if (!canvas || !hero) return;
 
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let particles = [];
+
+  function resize() {
+    const rect = hero.getBoundingClientRect();
+    width = canvas.width = Math.max(1, Math.floor(rect.width));
+    height = canvas.height = Math.max(1, Math.floor(rect.height));
+  }
+
+  function createParticles() {
+    const count = Math.min(36, Math.max(14, Math.floor(width / 42)));
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 0.8 + Math.random() * 2.1,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: -0.15 - Math.random() * 0.35,
+      alpha: 0.15 + Math.random() * 0.45
+    }));
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, width, height);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.y < -10) p.y = height + 10;
+      if (p.x < -10) p.x = width + 10;
+      if (p.x > width + 10) p.x = -10;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(212, 175, 55, ${p.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  resize();
+  createParticles();
+  window.addEventListener("resize", () => {
+    resize();
+    createParticles();
+  });
+  requestAnimationFrame(tick);
+}
+
+initHeroParticles();
 initCatalog();

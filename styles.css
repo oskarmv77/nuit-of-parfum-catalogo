@@ -1282,3 +1282,62 @@ input {
     padding: 64px 0;
   }
 }
+
+.hero-atmosphere {
+  position: absolute;
+  inset: -8%;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.22;
+  filter: blur(24px) saturate(1.35);
+  animation: heroAmbientDrift 16s ease-in-out infinite alternate;
+  transition: background-image 0.45s ease;
+  pointer-events: none;
+}
+
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.hero__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  animation: heroBottleFloat 5.5s ease-in-out infinite;
+  transition: transform 0.35s ease, opacity 0.25s ease;
+}
+
+@keyframes heroAmbientDrift {
+  0% {
+    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+  }
+  50% {
+    transform: scale(1.15) translate3d(1.5%, 1%, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(-0.5%, 1.5%, 0);
+  }
+}
+
+@keyframes heroBottleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-atmosphere,
+  .hero__img {
+    animation: none;
+  }
+}
