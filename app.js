@@ -10,7 +10,10 @@ const DEFAULT_PERFUME_VIDEO = "img/hero_720p.mp4";
 // "imagination": "img/imagination.mp4",
 // "emir korbaj": "img/emir_korbaj.mp4",
 // 37: "img/imagination.mp4"
-const PERFUME_VIDEOS = {};
+const PERFUME_VIDEOS = {
+  "yara elixir": "img/yara_elixir.mp4",
+  "thank u next": "img/thank_u_next.mp4"
+};
 
 // Respaldo inicial por si se abre index.html directamente desde el disco sin servidor
 const PRODUCTOS_RESPALDO = [
@@ -147,6 +150,7 @@ function showHeroFallbackImage(prod, showAcordes) {
   if (els.heroMainVideo) {
     els.heroMainVideo.pause();
     els.heroMainVideo.removeAttribute("src");
+    els.heroMainVideo.removeAttribute("data-src");
     els.heroMainVideo.hidden = true;
   }
   if (els.heroMainImg) {
@@ -242,7 +246,7 @@ function renderHero() {
     const acordesBtn = document.createElement("button");
     acordesBtn.type = "button";
     acordesBtn.className = `size-pill ${state.heroViewMode === "acordes" ? "is-active" : ""}`;
-    acordesBtn.textContent = state.heroViewMode === "acordes" ? "Ver video/frasco" : "Ver acordes";
+    acordesBtn.textContent = state.heroViewMode === "acordes" ? "Ver frasco" : "Ver acordes";
     acordesBtn.addEventListener("click", () => {
       state.heroViewMode = state.heroViewMode === "acordes" ? "perfume" : "acordes";
       renderHero();

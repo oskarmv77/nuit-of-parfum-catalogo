@@ -259,29 +259,16 @@ input {
 }
 
 .hero-atmosphere {
-  display: none;
-}
-
-.hero-video-bg {
   position: absolute;
-  inset: 0;
+  inset: -8%;
   z-index: 0;
-  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.22;
+  filter: blur(24px) saturate(1.35);
+  animation: heroAmbientDrift 16s ease-in-out infinite alternate;
+  transition: background-image 0.45s ease;
   pointer-events: none;
-}
-
-.hero-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-
-.hero-video.is-visible {
-  opacity: 0.34;
 }
 
 .hero-particles {
@@ -299,8 +286,8 @@ input {
   inset: 0;
   z-index: 2;
   background:
-    radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.14), transparent 50%),
-    linear-gradient(180deg, rgba(10, 10, 10, 0.72) 0%, rgba(10, 10, 10, 0.88) 78%, #0A0A0A 100%);
+    radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.14), transparent 48%),
+    linear-gradient(180deg, rgba(10, 10, 10, 0.78) 0%, rgba(10, 10, 10, 0.92) 75%, #0A0A0A 100%);
   pointer-events: none;
 }
 
@@ -476,48 +463,10 @@ input {
   width: min(360px, 78vw);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.24) 0%, rgba(212, 175, 55, 0.04) 55%, transparent 72%);
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0.04) 55%, transparent 72%);
   pointer-events: none;
 }
 
-/* Fondo de video limpio con viñeta suave para mantener el contraste */
-.hero-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-
-.hero-video.is-visible {
-  opacity: 0.72; /* Más presencia del video sin perder lectura */
-}
-
-.hero-vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background:
-    radial-gradient(circle at 50% 48%, rgba(212, 175, 55, 0.12), transparent 55%),
-    linear-gradient(90deg, rgba(10, 10, 10, 0.78) 0%, rgba(10, 10, 10, 0.25) 50%, rgba(10, 10, 10, 0.78) 100%),
-    linear-gradient(180deg, rgba(10, 10, 10, 0.45) 0%, rgba(10, 10, 10, 0.15) 55%, #0A0A0A 100%);
-  pointer-events: none;
-}
-
-/* Centro limpio: frasco flotando sin caja cuadrada ni borde */
-.hero__halo {
-  position: absolute;
-  width: min(380px, 78vw);
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(212, 175, 55, 0.14) 38%, transparent 72%);
-  filter: blur(12px);
-  pointer-events: none;
-}
-
-/* Imagen principal del Hero sin marco rectangular */
 .hero__stage {
   position: relative;
   width: min(380px, 84vw);
@@ -530,8 +479,8 @@ input {
   box-shadow: none;
   overflow: hidden;
   border-radius: 28px;
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 60%, rgba(0, 0, 0, 0.45) 78%, transparent 98%);
-  mask-image: radial-gradient(ellipse at center, #000 60%, rgba(0, 0, 0, 0.45) 78%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 58%, rgba(0, 0, 0, 0.45) 78%, transparent 98%);
+  mask-image: radial-gradient(ellipse at center, #000 58%, rgba(0, 0, 0, 0.45) 78%, transparent 98%);
 }
 
 .hero__img {
@@ -544,22 +493,9 @@ input {
   transition: transform 0.35s ease, opacity 0.25s ease;
 }
 
-/* Imágenes en lista lateral, catálogo, bestsellers y carrito */
-.showcase-item__thumb,
-.product-card__img,
-.bestseller-card__img,
-.cart-item__img {
-  mix-blend-mode: darken;
-}
-.product-card__media {
-  background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.16), #0a0a0c 78%);
-}
 .hero__stage:hover .hero__img {
-  transform: scale(1.04) translateY(-4px);
+  transform: scale(1.04);
 }
-
-
-
 
 .hero__list-title {
   margin: 0 0 12px;
@@ -603,7 +539,7 @@ input {
   height: 42px;
   border-radius: 8px;
   object-fit: cover;
-  background: #1B1B1F;
+  background: transparent;
   flex-shrink: 0;
 }
 
@@ -761,7 +697,7 @@ input {
 .product-card__media {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.12), #0e0e11 75%);
+  background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.16), #0a0a0c 78%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -773,6 +709,7 @@ input {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  mix-blend-mode: darken;
   transition: transform 0.35s ease;
 }
 
@@ -1000,7 +937,8 @@ input {
   height: 72px;
   border-radius: var(--radius-sm);
   object-fit: cover;
-  background: #1f1f24;
+  background: transparent;
+  mix-blend-mode: darken;
   flex-shrink: 0;
 }
 
@@ -1227,7 +1165,8 @@ input {
   height: 60px;
   border-radius: 8px;
   object-fit: cover;
-  background: #1d1d22;
+  background: transparent;
+  mix-blend-mode: darken;
 }
 
 .cart-item__name {
@@ -1333,10 +1272,6 @@ input {
   .hero-atmosphere,
   .hero__img {
     animation: none;
-  }
-
-  .hero-video {
-    transition: none;
   }
 }
 
