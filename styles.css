@@ -517,9 +517,10 @@ input {
   pointer-events: none;
 }
 
+/* Imagen principal del Hero sin marco rectangular */
 .hero__stage {
   position: relative;
-  width: min(370px, 82vw);
+  width: min(380px, 84vw);
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
@@ -527,18 +528,32 @@ input {
   background: transparent;
   border: none;
   box-shadow: none;
-  overflow: visible;
+  overflow: hidden;
+  border-radius: 28px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 60%, rgba(0, 0, 0, 0.45) 78%, transparent 98%);
+  mask-image: radial-gradient(ellipse at center, #000 60%, rgba(0, 0, 0, 0.45) 78%, transparent 98%);
 }
 
 .hero__img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.75));
+  mix-blend-mode: darken;
+  filter: contrast(1.06) saturate(1.08);
   animation: heroBottleFloat 5.5s ease-in-out infinite;
   transition: transform 0.35s ease, opacity 0.25s ease;
 }
 
+/* Imágenes en lista lateral, catálogo, bestsellers y carrito */
+.showcase-item__thumb,
+.product-card__img,
+.bestseller-card__img,
+.cart-item__img {
+  mix-blend-mode: darken;
+}
+.product-card__media {
+  background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.16), #0a0a0c 78%);
+}
 .hero__stage:hover .hero__img {
   transform: scale(1.04) translateY(-4px);
 }
