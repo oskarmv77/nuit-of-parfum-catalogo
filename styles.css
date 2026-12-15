@@ -99,7 +99,7 @@ input {
   line-height: 1.65;
 }
 
-/* Barra superior con el mismo color oscuro del fondo del logo */
+/* Barra superior */
 .site-header {
   position: fixed;
   top: 0;
@@ -283,7 +283,7 @@ input {
   }
 }
 
-/* Hero anclado arriba para que el catálogo suba encima y el Hero vaya hacia adentro */
+/* Hero Section */
 .hero-section {
   position: relative;
   z-index: 1;
@@ -297,7 +297,7 @@ input {
 
 .hero__center {
   position: relative;
-  z-index: 3;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -352,13 +352,9 @@ input {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
   opacity: 0.65;
-}
-
-.hero-vignette {
-  display: none;
 }
 
 .hero__title,
@@ -369,7 +365,7 @@ input {
 
 .hero__grid {
   position: relative;
-  z-index: 3;
+  z-index: 5;
   display: grid;
   grid-template-columns: minmax(280px, 1.15fr) minmax(260px, 1fr) minmax(250px, 0.92fr);
   align-items: center;
@@ -377,6 +373,12 @@ input {
   transform-origin: center center;
   transition: transform 0.12s linear, opacity 0.12s linear;
   will-change: transform, opacity;
+}
+
+.hero__left,
+.hero__right {
+  position: relative;
+  z-index: 5;
 }
 
 .hero__kicker {
@@ -396,6 +398,7 @@ input {
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1.02;
+  color: var(--text-primary);
   text-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
 }
 
@@ -548,58 +551,6 @@ input {
   color: var(--text-secondary);
 }
 
-/* Selección destacada con animación orbital / ruleta */
-.showcase-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.showcase-header-row .hero__list-title {
-  margin: 0;
-}
-
-.showcase-roulette-btn {
-  appearance: none;
-  padding: 5px 11px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-gold);
-  background: rgba(212, 175, 55, 0.08);
-  color: var(--gold);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all var(--transition);
-}
-
-.showcase-roulette-btn:hover,
-.showcase-roulette-btn.is-spinning {
-  background: var(--gold);
-  color: var(--bg-primary);
-  box-shadow: 0 0 18px var(--gold-glow);
-}
-
-.showcase-roulette-track {
-  position: relative;
-  height: 2px;
-  width: 100%;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-  margin-bottom: 10px;
-}
-
-.showcase-roulette-bar {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, var(--gold-soft), var(--gold));
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .hero__showcase-list {
   display: flex;
   flex-direction: column;
@@ -631,7 +582,7 @@ input {
 }
 
 .showcase-item:not(.is-active) {
-  opacity: 0.76;
+  opacity: 0.78;
 }
 
 .showcase-item:hover,
@@ -641,11 +592,6 @@ input {
   background: linear-gradient(90deg, rgba(212, 175, 55, 0.22), rgba(26, 26, 30, 0.88));
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 16px var(--gold-glow);
   transform: translateX(-6px) translateZ(18px) scale(1.02);
-}
-
-.showcase-item.is-roulette-step {
-  border-color: #e3c252;
-  box-shadow: 0 0 22px rgba(212, 175, 55, 0.45);
 }
 
 .showcase-item__thumb {
@@ -678,7 +624,7 @@ input {
   font-variant-numeric: tabular-nums;
 }
 
-/* Bloque de catálogo tipo panel claro redondeado que sube sobre el Hero */
+/* Catálogo */
 .catalog-section {
   position: relative;
   z-index: 2;
@@ -701,7 +647,6 @@ input {
   color: #55534E;
 }
 
-/* Panel de filtros y catálogo */
 .filter-panel {
   background: var(--bg-secondary);
   border: 1px solid var(--border-subtle);
@@ -752,11 +697,6 @@ input {
   outline: none;
   border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
-}
-
-.catalog-section .search-input:focus {
-  border-color: #B88E1E;
-  box-shadow: 0 0 0 3px rgba(184, 142, 30, 0.16);
 }
 
 .filter-rows {
@@ -834,10 +774,6 @@ input {
   color: var(--gold);
 }
 
-.catalog-section .btn-reset:hover {
-  color: #111113;
-}
-
 .catalog-meta {
   margin: 18px 0 24px;
   display: flex;
@@ -855,7 +791,6 @@ input {
   color: #55534E;
 }
 
-/* Cuadrícula de productos */
 .products-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
@@ -904,8 +839,6 @@ input {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: normal;
-  filter: none;
   transition: transform 0.35s ease;
 }
 
@@ -1173,7 +1106,6 @@ input {
   border-radius: var(--radius-sm);
   object-fit: cover;
   background: transparent;
-  mix-blend-mode: normal;
   flex-shrink: 0;
 }
 
@@ -1310,7 +1242,7 @@ input {
   color: var(--text-secondary);
 }
 
-/* Carrito lateral (Drawer) */
+/* Carrito */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -1408,7 +1340,6 @@ input {
   border-radius: 8px;
   object-fit: cover;
   background: transparent;
-  mix-blend-mode: normal;
 }
 
 .cart-item__name {
@@ -1494,21 +1425,14 @@ input {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-bg-video,
-  .showcase-item,
-  .showcase-roulette-bar,
-  .showcase-roulette-btn {
+  .showcase-item {
     transition: none !important;
     transform: none !important;
   }
 }
 
-/* Responsividad — Escritorio medio / Tablet */
+/* Tablet */
 @media (max-width: 1024px) {
-  .hero-vignette {
-    background:
-      linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0.14) 48%, rgba(10, 10, 10, 0.86) 100%);
-  }
-
   .hero__grid {
     grid-template-columns: 1fr;
     text-align: center;
@@ -1539,9 +1463,8 @@ input {
   }
 }
 
-/* Hero tipo tarjeta envolvente en celulares: video de fondo y todo el contenido visible encima */
+/* Móvil: video de fondo y todo el contenido (.hero__left y .hero__right) visible encima */
 @media (max-width: 900px) {
-  /* Header compacto en móvil */
   .header__nav {
     display: none;
   }
@@ -1576,12 +1499,13 @@ input {
 
   .hero-section .container {
     position: relative;
+    z-index: 4;
     display: flex;
     flex-direction: column;
     min-height: calc(100svh - 106px);
   }
 
-  /* 1. Video de fondo en capa inferior (z-index: 1) */
+  /* 1. Video de fondo en capa inferior */
   .hero__center {
     position: absolute;
     inset: -84px -4.5vw -22px;
@@ -1612,10 +1536,10 @@ input {
     z-index: 2;
     background: linear-gradient(
       180deg,
-      rgba(10, 10, 10, 0.78) 0%,
-      rgba(10, 10, 10, 0.22) 38%,
-      rgba(10, 10, 10, 0.28) 60%,
-      rgba(10, 10, 10, 0.92) 100%
+      rgba(10, 10, 10, 0.72) 0%,
+      rgba(10, 10, 10, 0.14) 38%,
+      rgba(10, 10, 10, 0.18) 62%,
+      rgba(10, 10, 10, 0.78) 100%
     );
     pointer-events: none;
   }
@@ -1632,365 +1556,180 @@ input {
   /* 2. Grid del Hero encima del video */
   .hero__grid {
     position: static;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-    text-align: left;
-    transform: none !important;
-    opacity: 1 !important;
-  }
-
-  /* Columna izquierda (nombre, descripción arriba; tamaño y botón abajo) por encima del video */
-  .hero__grid > *:first-child {
-    position: relative;
     z-index: 5;
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .hero__left {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 2px;
   }
 
   .hero__kicker {
-    margin-bottom: 4px;
-    font-size: 0.72rem;
+    margin: 0;
+    font-size: 0.7rem;
     letter-spacing: 0.16em;
-    padding-right: 62px;
   }
 
   .hero__title {
-    margin-bottom: 8px;
-    font-size: clamp(2.15rem, 8.8vw, 2.95rem);
+    margin: 0;
+    font-size: clamp(1.9rem, 7.6vw, 2.55rem);
     line-height: 1.02;
-    padding-right: 62px;
   }
 
-  /* Descripción / notas del perfume visibles arriba debajo del título */
+  .hero__size-box {
+    margin: 4px 0 2px;
+    gap: 8px;
+  }
+
+  .hero__size-box > a,
+  .hero__size-box > button:not(.size-pill) {
+    display: none !important;
+  }
+
+  .hero__price-row {
+    margin: 2px 0 4px;
+    gap: 10px;
+    align-items: baseline;
+  }
+
+  .hero__price {
+    font-size: 1.55rem;
+  }
+
+  /* Botón "Agregar a la bolsa" con ancho natural, sin estirarse */
+  .hero__cta-row {
+    margin: 2px 0 4px;
+    padding-right: 54px;
+    justify-content: flex-start;
+  }
+
+  .hero__cta-row .btn-pill-primary {
+    width: auto !important;
+    flex: 0 0 auto;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font-size: 0.78rem;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Pirámide transparente para ver mejor el video */
   .hero__pyramid {
     display: grid;
-    gap: 4px;
-    padding: 8px 10px;
-    margin: 0 62px auto 0;
+    gap: 2px;
+    padding: 4px 0;
+    margin: 2px 58px auto 0;
     max-width: 100%;
     border-top: none;
-    border-left: 2px solid var(--gold);
-    background: rgba(10, 10, 10, 0.45);
-    backdrop-filter: blur(6px);
-    border-radius: 0 10px 10px 0;
+    border-left: none;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
   }
 
   .pyramid-item {
-    font-size: 0.75rem;
+    font-size: 0.68rem;
     gap: 6px;
+    align-items: baseline;
   }
 
   .pyramid-item__label {
-    min-width: 56px;
+    min-width: 48px;
+    font-size: 0.66rem;
+    color: var(--gold);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
   }
 
   .pyramid-item__val {
+    font-size: 0.68rem;
+    line-height: 1.32;
+    color: var(--text-primary);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    line-height: 1.4;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
   }
 
-  /* 3. Selección destacada en columna vertical a la derecha por encima del video */
-  .hero__grid > *:last-child {
-    position: absolute;
-    right: 0;
-    top: 48%;
+  /* 3. Selección Destacada (.hero__right) como carril compacto a la derecha */
+  .hero__right {
+    position: fixed;
+    top: 50%;
+    right: 10px;
     transform: translateY(-50%);
-    z-index: 10;
+    z-index: 40;
     width: auto;
+    max-width: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 4px;
+    border-radius: var(--radius-pill);
+    background: rgba(12, 12, 15, 0.72);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-gold);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
   }
 
-  .showcase-header-row,
-  .showcase-roulette-track,
   .hero__list-title {
     display: none;
   }
 
   .hero__showcase-list {
-    display: flex !important;
+    display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
+    max-height: 56svh;
+    overflow-y: auto;
+    scrollbar-width: none;
     perspective: none;
   }
 
+  .hero__showcase-list::-webkit-scrollbar {
+    display: none;
+  }
+
   .showcase-item {
-    width: 44px;
-    height: 44px;
-    padding: 3px;
+    width: 38px;
+    height: 38px;
+    padding: 2px;
     border-radius: 50%;
     justify-content: center;
-    background: rgba(16, 16, 20, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+    gap: 0;
+    background: rgba(20, 20, 24, 0.85);
+    backdrop-filter: none;
     transform: none !important;
   }
 
-  .showcase-item.is-active,
-  .showcase-item:hover {
-    border-color: var(--gold);
-    box-shadow: 0 0 16px var(--gold-glow);
+  .showcase-item:hover,
+  .showcase-item.is-active {
     transform: scale(1.08) !important;
+    border-color: var(--gold);
+    background: rgba(212, 175, 55, 0.25);
   }
 
   .showcase-item__thumb {
-    width: 100%;
-    height: 100%;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
-    object-fit: cover;
   }
 
   .showcase-item__info {
     display: none;
   }
-
-  /* 4. Controles de compra abajo encima del video */
-  .hero__size-box {
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 12px;
-    margin-bottom: 8px;
-    padding-right: 54px;
-  }
-
-  .hero__price-row {
-    justify-content: flex-start;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .hero__price {
-    font-size: 1.5rem;
-  }
-
-  .hero__stock-tag,
-  .hero__whatsapp-direct {
-    display: none;
-  }
-
-  .hero__cta-row {
-    margin-bottom: 0;
-    padding-right: 54px;
-  }
-
-  .hero__cta-row .btn-pill-primary {
-    width: 100%;
-    justify-content: space-between;
-    padding: 13px 20px;
-    border-radius: 999px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
-  }
-}
-
-@media (max-width: 768px) {
-  .header__ws-btn {
-    display: none;
-  }
-
-  .section-pad {
-    padding: 64px 0;
-  }
-
-  .catalog-section {
-    border-radius: 26px 26px 0 0;
-  }
-}
-
-/* Modal / Cuadrito promocional de combos — Tipografía editorial elegante */
-.nuit-promo-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1400;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.76);
-  backdrop-filter: blur(7px);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.32s ease, visibility 0.32s ease;
-}
-
-.nuit-promo-backdrop.is-open {
-  opacity: 1;
-  visibility: visible;
-}
-
-.nuit-promo-card {
-  position: relative;
-  width: min(450px, 100%);
-  border-radius: var(--radius-lg);
-  padding: 30px 26px 26px;
-  background:
-    radial-gradient(circle at top center, rgba(212, 175, 55, 0.16), transparent 60%),
-    linear-gradient(170deg, #151518 0%, #0a0a0c 100%);
-  border: 1px solid var(--border-gold);
-  box-shadow:
-    0 26px 64px rgba(0, 0, 0, 0.85),
-    0 0 36px rgba(212, 175, 55, 0.14);
-  color: var(--text-primary);
-  text-align: center;
-  transform: translateY(18px) scale(0.96);
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nuit-promo-backdrop.is-open .nuit-promo-card {
-  transform: translateY(0) scale(1);
-}
-
-.nuit-promo-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-secondary);
-  font-size: 0.92rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: all var(--transition);
-}
-
-.nuit-promo-close:hover {
-  border-color: var(--gold);
-  color: var(--gold);
-  background: rgba(212, 175, 55, 0.12);
-}
-
-.nuit-promo-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 14px;
-  border-radius: var(--radius-pill);
-  background: rgba(212, 175, 55, 0.1);
-  border: 1px solid rgba(212, 175, 55, 0.32);
-  color: var(--gold);
-  font-family: var(--font-sans);
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  margin-bottom: 14px;
-}
-
-.nuit-promo-title {
-  margin: 0 0 10px;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 2.55rem);
-  font-weight: 500;
-  font-style: italic;
-  letter-spacing: 0.02em;
-  line-height: 1.08;
-  color: var(--text-primary);
-}
-
-.nuit-promo-highlight {
-  margin: 16px auto 18px;
-  padding: 16px 18px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(180deg, rgba(212, 175, 55, 0.11) 0%, rgba(212, 175, 55, 0.04) 100%);
-  border: 1px solid rgba(212, 175, 55, 0.35);
-}
-
-.nuit-promo-deal {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(1.38rem, 3vw, 1.72rem);
-  font-weight: 600;
-  font-style: normal;
-  color: var(--gold);
-  letter-spacing: 0.04em;
-  line-height: 1.24;
-  font-variant-numeric: tabular-nums;
-}
-
-.nuit-promo-sub {
-  display: block;
-  margin-top: 6px;
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 400;
-  letter-spacing: 0.03em;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.72);
-  font-variant-numeric: tabular-nums;
-}
-
-.nuit-promo-sub s {
-  color: rgba(255, 255, 255, 0.38);
-  margin-right: 6px;
-}
-
-.nuit-promo-perks {
-  list-style: none;
-  margin: 0 0 22px;
-  padding: 0 4px;
-  display: grid;
-  gap: 9px;
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.86);
-  text-align: left;
-}
-
-.nuit-promo-perks li {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-}
-
-.nuit-promo-perks span {
-  color: var(--gold);
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.nuit-promo-actions {
-  display: grid;
-  gap: 10px;
-}
-
-.nuit-promo-card .btn-pill-primary {
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 13px 20px;
-}
-
-
-
-.nuit-promo-secondary {
-  font-family: var(--font-sans);
-  padding: 11px 18px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(212, 175, 55, 0.32);
-  background: transparent;
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 0.76rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: all var(--transition);
-}
-
-.nuit-promo-secondary:hover {
-  border-color: var(--gold);
-  background: rgba(212, 175, 55, 0.1);
-  color: var(--gold);
 }

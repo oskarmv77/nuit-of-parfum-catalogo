@@ -30,7 +30,7 @@ const PRODUCTOS_RESPALDO = [
     imagen: "img/p_1792201126_9f67747f.jpg",
     imagen_acordes: "img/acordes_37_1792201144.png",
     agotado: false,
-    destacado: false
+    destacado: true
   }
 ];
 
@@ -136,6 +136,7 @@ function normalizeProduct(raw) {
 }
 
 function getProductImage(prod, preferAcordes = false) {
+  if (!prod) return "img/logo8.png";
   if (preferAcordes && prod.imagenAcordes) {
     return prod.imagenAcordes;
   }
@@ -236,78 +237,79 @@ function renderHero() {
   const showAcordes = state.heroViewMode === "acordes" && Boolean(activeProd.imagenAcordes);
   const videoSrc = getProductVideo(activeProd) || DEFAULT_PERFUME_VIDEO;
 
-  els.heroKicker.textContent = `${BRAND_NAME} · ${activeProd.categoria}`;
-  els.heroTitle.textContent = activeProd.nombre;
-  els.heroPrice.textContent = formatCOP(currentPres.precio);
-  els.heroStockTag.textContent = activeProd.agotado ? "Agotado" : "Disponible";
-  els.heroAddBtn.disabled = Boolean(activeProd.agotado);
+  if (els.heroKicker) {
+    els.heroKicker.textContent = `${BRAND_NAME} · ${activeProd.categoria}`;
+  }
+  if (els.heroTitle) {
+    els.heroTitle.textContent = activeProd.nombre;
+  }
+  if (els.heroPrice) {
+    els.heroPrice.textContent = formatCOP(currentPres.precio);
+  }
+  if (els.heroStockTag) {
+    els.heroStockTag.textContent = activeProd.agotado ? "Agotado" : "Disponible";
+  }
+  if (els.heroAddBtn) {
+    els.heroAddBtn.disabled = Boolean(activeProd.agotado);
+  }
 
   setHeroBackgroundVideo(videoSrc);
 
-  if (activeProd.acordes.length > 0) {
-    els.heroTopNotes.textContent = activeProd.acordes.slice(0, 2).join(", ") || activeProd.categoria;
-    els.heroHeartNotes.textContent = activeProd.acordes.slice(2, 5).join(", ") || activeProd.nombre;
-  } else {
-    els.heroTopNotes.textContent = `${activeProd.categoria} · ${activeProd.genero.toUpperCase()}`;
-    els.heroHeartNotes.textContent = activeProd.descripcion || "Fragancia seleccionada de colección";
-  }
-  els.heroBaseNotes.textContent = showAcordes
-    ? "Vista de acordes olfativos activa"
-    : activeProd.imagenAcordes
-      ? "Incluye ficha visual de acordes en el catálogo"
+  if (els.heroTopNotes && els.heroHeartNotes && els.heroBaseNotes) {
+    if (activeProd.acordes.length > 0) {
+      els.heroTopNotes.textContent = activeProd.acordes.slice(0, 2).join(", ") || activeProd.categoria;
+      els.heroHeartNotes.textContent = activeProd.descripcion || activeProd.acordes.slice(2, 5).join(", ") || activeProd.nombre;
+    } else {
+      els.heroTopNotes.textContent = `${activeProd.categoria} · ${activeProd.genero.toUpperCase()}`;
+      els.heroHeartNotes.textContent = activeProd.descripcion || "Fragancia seleccionada de colección";
+    }
+    els.heroBaseNotes.textContent = showAcordes
+      ? "Vista de acordes olfativos activa"
       : `Presentación principal: ${currentPres.ml}`;
-
-  els.heroSizes.innerHTML = "";
-  activeProd.presentaciones.forEach((pres, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `size-pill ${idx === state.heroSizeIndex ? "is-active" : ""}`;
-    btn.textContent = pres.ml;
-    btn.addEventListener("click", () => {
-      state.heroSizeIndex = idx;
-      renderHero();
-    });
-    els.heroSizes.appendChild(btn);
-  });
-
-  if (activeProd.imagenAcordes) {
-    const acordesBtn = document.createElement("button");
-    acordesBtn.type = "button";
-    acordesBtn.className = `size-pill ${state.heroViewMode === "acordes" ? "is-active" : ""}`;
-    acordesBtn.textContent = state.heroViewMode === "acordes" ? "Ver video" : "Ver acordes";
-    acordesBtn.addEventListener("click", () => {
-      state.heroViewMode = state.heroViewMode === "acordes" ? "perfume" : "acordes";
-      renderHero();
-    });
-    els.heroSizes.appendChild(acordesBtn);
   }
 
-  els.heroShowcaseList.innerHTML = "";
-  pool.forEach((item) => {
-    const row = document.createElement("button");
-    row.type = "button";
-    row.className = `showcase-item ${String(item.id) === String(activeProd.id) ? "is-active" : ""}`;
-    row.innerHTML = `
-      <img src="${getProductImage(item, false)}" alt="${item.nombre}" class="showcase-item__thumb" loading="lazy" />
-      <span class="showcase-item__info">
-        <span class="showcase-item__name">${item.nombre}</span>
-        <span class="showcase-item__price">${formatCOP(item.precioBase)}</span>
-      </span>
-    `;
-
-    const selectHeroItem = () => {
-      if (String(state.heroProductId) !== String(item.id)) {
-        state.heroProductId = item.id;
-        state.heroSizeIndex = 0;
-        state.heroViewMode = "perfume";
+  if (els.heroSizes) {
+    els.heroSizes.innerHTML = "";
+    activeProd.presentaciones.forEach((pres, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `size-pill ${idx === state.heroSizeIndex ? "is-active" : ""}`;
+      btn.textContent = pres.ml;
+      btn.addEventListener("click", () => {
+        state.heroSizeIndex = idx;
         renderHero();
-      }
-    };
+      });
+      els.heroSizes.appendChild(btn);
+    });
+  }
 
-    row.addEventListener("click", selectHeroItem);
-    row.addEventListener("mouseenter", selectHeroItem);
-    els.heroShowcaseList.appendChild(row);
-  });
+  if (els.heroShowcaseList) {
+    els.heroShowcaseList.innerHTML = "";
+    pool.forEach((item) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = `showcase-item ${String(item.id) === String(activeProd.id) ? "is-active" : ""}`;
+      row.innerHTML = `
+        <img src="${getProductImage(item, false)}" alt="${item.nombre}" class="showcase-item__thumb" loading="eager" />
+        <span class="showcase-item__info">
+          <span class="showcase-item__name">${item.nombre}</span>
+          <span class="showcase-item__price">${formatCOP(item.precioBase)}</span>
+        </span>
+      `;
+
+      const selectHeroItem = () => {
+        if (String(state.heroProductId) !== String(item.id)) {
+          state.heroProductId = item.id;
+          state.heroSizeIndex = 0;
+          state.heroViewMode = "perfume";
+          renderHero();
+        }
+      };
+
+      row.addEventListener("click", selectHeroItem);
+      els.heroShowcaseList.appendChild(row);
+    });
+  }
 }
 
 function getFilteredProducts() {
@@ -337,7 +339,11 @@ function getFilteredProducts() {
 
 function renderCatalog() {
   const list = getFilteredProducts();
-  els.catalogCount.textContent = `${list.length} ${list.length === 1 ? "fragancia disponible" : "fragancias disponibles"}`;
+  if (els.catalogCount) {
+    els.catalogCount.textContent = `${list.length} ${list.length === 1 ? "fragancia disponible" : "fragancias disponibles"}`;
+  }
+
+  if (!els.productsGrid) return;
 
   if (list.length === 0) {
     els.productsGrid.innerHTML = `
@@ -393,6 +399,7 @@ function renderCatalog() {
 }
 
 function renderBestsellers() {
+  if (!els.bestsellersGrid) return;
   const best = state.productos.filter((p) => p.destacado).slice(0, 4);
   const items = best.length > 0 ? best : state.productos.slice(0, 4);
   els.bestsellersGrid.innerHTML = "";
@@ -464,9 +471,11 @@ function renderCart() {
   const totalUnits = state.cart.reduce((acc, item) => acc + item.qty, 0);
   const subtotal = state.cart.reduce((acc, item) => acc + item.qty * item.precio, 0);
 
-  els.cartBadge.textContent = String(totalUnits);
-  els.cartTotalUnits.textContent = String(totalUnits);
-  els.cartSubtotal.textContent = formatCOP(subtotal);
+  if (els.cartBadge) els.cartBadge.textContent = String(totalUnits);
+  if (els.cartTotalUnits) els.cartTotalUnits.textContent = String(totalUnits);
+  if (els.cartSubtotal) els.cartSubtotal.textContent = formatCOP(subtotal);
+
+  if (!els.cartItemsContainer) return;
 
   if (state.cart.length === 0) {
     els.cartItemsContainer.innerHTML = `
@@ -517,28 +526,32 @@ function buildWhatsappOrderMessage() {
 }
 
 function openCart() {
-  els.cartBackdrop.hidden = false;
-  els.cartDrawer.classList.add("is-open");
-  els.cartDrawer.setAttribute("aria-hidden", "false");
+  if (els.cartBackdrop) els.cartBackdrop.hidden = false;
+  if (els.cartDrawer) {
+    els.cartDrawer.classList.add("is-open");
+    els.cartDrawer.setAttribute("aria-hidden", "false");
+  }
 }
 
 function closeCart() {
-  els.cartDrawer.classList.remove("is-open");
-  els.cartDrawer.setAttribute("aria-hidden", "true");
-  els.cartBackdrop.hidden = true;
+  if (els.cartDrawer) {
+    els.cartDrawer.classList.remove("is-open");
+    els.cartDrawer.setAttribute("aria-hidden", "true");
+  }
+  if (els.cartBackdrop) els.cartBackdrop.hidden = true;
 }
 
 function resetFilters() {
   state.search = "";
   state.gender = "todos";
   state.category = "todas";
-  els.searchInput.value = "";
+  if (els.searchInput) els.searchInput.value = "";
 
-  els.genderFilters.querySelectorAll(".pill-filter").forEach((btn) => {
+  els.genderFilters?.querySelectorAll(".pill-filter").forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.gender === "todos");
   });
 
-  els.categoryFilters.querySelectorAll(".pill-filter").forEach((btn) => {
+  els.categoryFilters?.querySelectorAll(".pill-filter").forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.category === "todas");
   });
 
@@ -557,12 +570,14 @@ function bindEvents() {
 
   els.heroAddBtn?.addEventListener("click", () => {
     const prod = getProductById(state.heroProductId);
+    if (!prod) return;
     const pres = prod.presentaciones[state.heroSizeIndex] || prod.presentaciones[0] || { ml: "50 ml", precio: prod.precioBase };
     addToCart(prod, pres);
   });
 
   els.heroWaBtn?.addEventListener("click", () => {
     const prod = getProductById(state.heroProductId);
+    if (!prod) return;
     const pres = prod.presentaciones[state.heroSizeIndex] || prod.presentaciones[0] || { ml: "50 ml", precio: prod.precioBase };
     const msg = encodeURIComponent(
       `Hola *${BRAND_NAME}*, me interesa consultar disponibilidad de *${prod.nombre}* (${pres.ml} — ${formatCOP(pres.precio)}).`
@@ -728,8 +743,9 @@ async function initCatalog() {
     const res = await fetch(`${JSON_URL}?v=${Date.now()}`, { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
-      if (Array.isArray(data.productos) && data.productos.length > 0) {
-        rawList = data.productos;
+      const lista = Array.isArray(data) ? data : data.productos;
+      if (Array.isArray(lista) && lista.length > 0) {
+        rawList = lista;
         state.actualizadoEn = data.actualizado_en || "";
       }
     }
