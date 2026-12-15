@@ -750,636 +750,490 @@
     return `
       <span class="nsai-avatar-media" style="width:${size}px;height:${size}px;">
         <img
-          src="${AVATAR_IMAGE_URL}"
-          alt="Asesor NUIT SCENT AI"
           class="nsai-avatar-photo"
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          src="${AVATAR_IMAGE_URL}"
+          alt="NUIT SCENT AI"
+          onerror="this.style.display='none';const svg=this.nextElementSibling;if(svg)svg.style.display='block';"
         />
-        <svg class="nsai-avatar-svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="nsaiGoldGrad" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#F3D97E"/>
-              <stop offset="50%" stop-color="#D4AF37"/>
-              <stop offset="100%" stop-color="#9E7918"/>
-            </linearGradient>
-          </defs>
-          <circle cx="32" cy="32" r="30" fill="#121216" stroke="url(#nsaiGoldGrad)" stroke-width="1.6"/>
-          <path d="M14 57C15.5 46.5 22.5 42 32 42C41.5 42 48.5 46.5 50 57" fill="#1B1B22" stroke="url(#nsaiGoldGrad)" stroke-width="1.4"/>
-          <path d="M22 25C22 18.8 26.4 14.5 32 14.5C37.6 14.5 42 18.8 42 25V27.5C42 33.2 37.6 37.5 32 37.5C26.4 37.5 22 33.2 22 27.5V25Z" fill="#F1D5B8"/>
-          <path d="M21 25C20.5 17 25.5 11.5 33 11.5C39.5 11.5 43.5 16 43 24.5C41.2 20.5 38.5 18.5 34.5 18.5C29.5 18.5 25.5 20.2 21 25Z" fill="#0B0B0E" stroke="url(#nsaiGoldGrad)" stroke-width="1"/>
+        <svg class="nsai-avatar-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="29" fill="none" stroke="#D4AF37" stroke-width="2" />
+          <text x="32" y="38" text-anchor="middle" fill="#D4AF37" font-size="18" font-weight="700">N</text>
         </svg>
       </span>
     `;
   }
 
-  class NuitScentAI {
-    constructor() {
-      this.catalog = normalizeCatalogItems(CATALOGO_REAL_NUIT);
-      this.isOpen = false;
-      this.isBusy = false;
-      this.state = this.loadState();
-      this.buildDOM();
-      this.bindEvents();
-      this.initData();
-    }
-
-    loadState() {
-      try {
-        const raw = sessionStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.stepIndex === "number" && parsed.answers) {
-            return {
-              stepIndex: Math.min(Math.max(0, parsed.stepIndex), WIZARD_STEPS.length - 1),
-              direction: "forward",
-              answers: {
-                genero: parsed.answers.genero || "",
-                familias: Array.isArray(parsed.answers.familias) ? parsed.answers.familias : [],
-                intensidad: parsed.answers.intensidad || "",
-                estacion: parsed.answers.estacion || "",
-                momentoDia: parsed.answers.momentoDia || "",
-                notaLibre: parsed.answers.notaLibre || ""
-              },
-              completed: Boolean(parsed.completed),
-              replyText: parsed.replyText || "",
-              recommendations: []
-            };
-          }
-        }
-      } catch (_) {}
-
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       return {
-        stepIndex: 0,
-        direction: "forward",
+        open: false,
+        stepIndex: Number.isInteger(saved.stepIndex) ? saved.stepIndex : 0,
         answers: {
-          genero: "",
-          familias: [],
-          intensidad: "",
-          estacion: "",
-          momentoDia: "",
-          notaLibre: ""
+          genero: saved.answers?.genero || "",
+          familias: Array.isArray(saved.answers?.familias) ? saved.answers.familias : [],
+          intensidad: saved.answers?.intensidad || "",
+          estacion: saved.answers?.estacion || "",
+          momentoDia: saved.answers?.momentoDia || ""
         },
-        completed: false,
-        replyText: "",
-        recommendations: []
+        recommendations: Array.isArray(saved.recommendations) ? saved.recommendations : [],
+        excludedIds: Array.isArray(saved.excludedIds) ? saved.excludedIds : []
       };
-    }
-
-    saveState() {
-      try {
-        sessionStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            stepIndex: this.state.stepIndex,
-            answers: this.state.answers,
-            completed: this.state.completed,
-            replyText: this.state.replyText,
-            recommendations: []
-          })
-        );
-      } catch (_) {}
-    }
-
-    async initData() {
-      this.catalog = await loadLiveCatalog();
-      if (this.state.completed && !this.state.recommendations.length) {
-        this.state.recommendations = scoreSingleRecommendation(
-          this.catalog,
-          this.state.answers,
-          this.state.answers.notaLibre
-        );
-      }
-      this.render(false);
-    }
-
-    buildDOM() {
-      this.root = document.createElement("div");
-      this.root.className = "nsai-root";
-      this.root.innerHTML = `
-        <div class="nsai-launcher-wrap" id="nsaiLauncher">
-          <div class="nsai-welcome-bubble" id="nsaiWelcomeBubble" role="button" tabindex="0">
-            <strong>NUIT SCENT AI</strong>
-            Encuentra tu fragancia ideal con NUIT AI
-          </div>
-          <button type="button" class="nsai-avatar-btn" id="nsaiOpenBtn" aria-label="Abrir NUIT SCENT AI">
-            <span class="nsai-pulse-indicator" aria-hidden="true"></span>
-            ${avatarVisualMarkup(56)}
-          </button>
-        </div>
-
-        <section class="nsai-window" id="nsaiWindow" aria-label="Asesor virtual NUIT SCENT AI" aria-hidden="true">
-          <header class="nsai-header">
-            <div class="nsai-advisor-meta">
-              <div class="nsai-mini-avatar">${avatarVisualMarkup(36)}</div>
-              <div class="nsai-title-group">
-                <h3>NUIT SCENT AI</h3>
-                <div class="nsai-status">
-                  <span class="nsai-status-dot"></span>
-                  <span id="nsaiStepCounter">Pregunta 1 / ${WIZARD_STEPS.length}</span>
-                </div>
-              </div>
-            </div>
-            <div class="nsai-header-actions">
-              <button type="button" class="nsai-icon-btn" id="nsaiResetBtn" title="Reiniciar cuestionario" aria-label="Reiniciar cuestionario">↺</button>
-              <button type="button" class="nsai-icon-btn" id="nsaiCloseBtn" title="Minimizar" aria-label="Minimizar">✕</button>
-            </div>
-          </header>
-
-          <div class="nsai-progress-wrap">
-            <div class="nsai-progress-track">
-              <div class="nsai-progress-fill" id="nsaiProgressFill" style="width: 20%;"></div>
-            </div>
-            <span class="nsai-progress-pct" id="nsaiProgressPct">20%</span>
-          </div>
-
-          <div class="nsai-stage" id="nsaiStage" aria-live="polite"></div>
-
-          <form class="nsai-form" id="nsaiForm">
-            <input
-              type="text"
-              class="nsai-input"
-              id="nsaiInput"
-              placeholder="Opcional: escribe una nota o perfume que te guste..."
-              autocomplete="off"
-            />
-            <button type="submit" class="nsai-send-btn" aria-label="Aplicar preferencia">➤</button>
-          </form>
-        </section>
-      `;
-
-      document.body.appendChild(this.root);
-
-      this.launcherEl = this.root.querySelector("#nsaiLauncher");
-      this.bubbleEl = this.root.querySelector("#nsaiWelcomeBubble");
-      this.openBtn = this.root.querySelector("#nsaiOpenBtn");
-      this.windowEl = this.root.querySelector("#nsaiWindow");
-      this.closeBtn = this.root.querySelector("#nsaiCloseBtn");
-      this.resetBtn = this.root.querySelector("#nsaiResetBtn");
-      this.stepCounterEl = this.root.querySelector("#nsaiStepCounter");
-      this.progressFillEl = this.root.querySelector("#nsaiProgressFill");
-      this.progressPctEl = this.root.querySelector("#nsaiProgressPct");
-      this.stageEl = this.root.querySelector("#nsaiStage");
-      this.formEl = this.root.querySelector("#nsaiForm");
-      this.inputEl = this.root.querySelector("#nsaiInput");
-    }
-
-    toggleWindow(open) {
-      this.isOpen = typeof open === "boolean" ? open : !this.isOpen;
-      this.windowEl.classList.toggle("is-open", this.isOpen);
-      this.windowEl.setAttribute("aria-hidden", String(!this.isOpen));
-      this.launcherEl.style.display = this.isOpen ? "none" : "flex";
-      if (this.isOpen) {
-        this.render(false);
-      }
-    }
-
-    resetQuiz() {
-      sessionStorage.removeItem(STORAGE_KEY);
-      this.isBusy = false;
-      this.state = {
+    } catch (_) {
+      return {
+        open: false,
         stepIndex: 0,
-        direction: "forward",
-        answers: {
-          genero: "",
-          familias: [],
-          intensidad: "",
-          estacion: "",
-          momentoDia: "",
-          notaLibre: ""
-        },
-        completed: false,
-        replyText: "",
-        recommendations: []
+        answers: { genero: "", familias: [], intensidad: "", estacion: "", momentoDia: "" },
+        recommendations: [],
+        excludedIds: []
       };
-      this.saveState();
-      this.render(true);
-    }
-
-    focusProductInStore(productId) {
-      this.toggleWindow(false);
-      const target = document.querySelector(`[data-product-id="${productId}"]`);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
-        target.classList.add("is-highlighted");
-        setTimeout(() => target.classList.remove("is-highlighted"), 1800);
-        return;
-      }
-
-      const catalogSection = document.getElementById("catalogo");
-      if (catalogSection) {
-        catalogSection.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-
-    isOptionSelected(step, optValue) {
-      const current = this.state.answers[step.key];
-      if (step.multi) {
-        return Array.isArray(current) && current.includes(optValue);
-      }
-      return current === optValue;
-    }
-
-    canProceedCurrentStep() {
-      const step = WIZARD_STEPS[this.state.stepIndex];
-      if (!step) return true;
-      const val = this.state.answers[step.key];
-      if (step.multi) return Array.isArray(val) && val.length > 0;
-      return Boolean(String(val || "").trim());
-    }
-
-    selectOption(optValue) {
-      if (this.isBusy || this.state.completed) return;
-      const step = WIZARD_STEPS[this.state.stepIndex];
-      if (!step) return;
-
-      if (step.multi) {
-        const list = Array.isArray(this.state.answers.familias)
-          ? [...this.state.answers.familias]
-          : [];
-        const idx = list.indexOf(optValue);
-        if (idx >= 0) list.splice(idx, 1);
-        else list.push(optValue);
-        this.state.answers.familias = list;
-        this.saveState();
-        this.render(false);
-        return;
-      }
-
-      this.state.answers[step.key] = optValue;
-      this.saveState();
-
-      if (this.state.stepIndex < WIZARD_STEPS.length - 1) {
-        this.state.direction = "forward";
-        this.state.stepIndex += 1;
-        this.saveState();
-        this.render(true);
-      } else {
-        this.render(false);
-      }
-    }
-
-    goBack() {
-      if (this.isBusy) return;
-      if (this.state.completed) {
-        this.state.completed = false;
-        this.state.direction = "backward";
-        this.state.stepIndex = WIZARD_STEPS.length - 1;
-        this.saveState();
-        this.render(true);
-        return;
-      }
-      if (this.state.stepIndex > 0) {
-        this.state.direction = "backward";
-        this.state.stepIndex -= 1;
-        this.saveState();
-        this.render(true);
-      }
-    }
-
-    async handleNextOrFinish(excludeIds = []) {
-      if (this.isBusy) return;
-
-      if (this.state.stepIndex < WIZARD_STEPS.length - 1) {
-        if (!this.canProceedCurrentStep()) return;
-        this.state.direction = "forward";
-        this.state.stepIndex += 1;
-        this.saveState();
-        this.render(true);
-        return;
-      }
-
-      if (!this.state.answers.momentoDia) {
-        this.state.answers.momentoDia = "Indiferente/ambos";
-      }
-
-      this.isBusy = true;
-      this.state.completed = true;
-      this.state.direction = "forward";
-      this.state.replyText = "Buscando el perfume disponible ideal para tu perfil...";
-      this.state.recommendations = [];
-      this.saveState();
-      this.render(true);
-
-      try {
-        if (!this.catalog.length) {
-          this.catalog = await loadLiveCatalog();
-        }
-
-        const localBest = scoreSingleRecommendation(
-          this.catalog,
-          this.state.answers,
-          this.state.answers.notaLibre,
-          excludeIds
-        );
-
-        const summaryPrompt = [
-          `Género: ${this.state.answers.genero || "Masculino"}`,
-          `Familias olfativas: ${(this.state.answers.familias || []).join(", ") || "Cítrico"}`,
-          `Intensidad: ${this.state.answers.intensidad || "Fuerte"}`,
-          `Estación: ${this.state.answers.estacion || "Verano"}`,
-          `Momento: ${this.state.answers.momentoDia || "Día"}`,
-          this.state.answers.notaLibre ? `Nota adicional: ${this.state.answers.notaLibre}` : "",
-          "Recomienda únicamente 1 perfume disponible del catálogo."
-        ]
-          .filter(Boolean)
-          .join(" | ");
-
-        let aiRec = null;
-        let aiReply = "";
-
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 5000);
-
-          const res = await fetch(ENDPOINT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: controller.signal,
-            body: JSON.stringify({
-              messages: [{ role: "user", content: summaryPrompt }],
-              profile: {
-                genero: this.state.answers.genero || "Masculino",
-                generoNormalizado: normalizeGenderChoice(this.state.answers.genero),
-                familia: (this.state.answers.familias || []).join(", "),
-                clima: this.state.answers.estacion,
-                ocasionHorario: this.state.answers.momentoDia,
-                intensidad: this.state.answers.intensidad,
-                notaLibre: this.state.answers.notaLibre
-              },
-              catalog: this.catalog
-            })
-          });
-
-          clearTimeout(timer);
-
-          if (res.ok) {
-            const data = await res.json();
-            const available = this.catalog.filter(
-              (p) => !p.agotado && !excludeIds.includes(String(p.id))
-            );
-            const chosenGender = normalizeGenderChoice(this.state.answers.genero);
-            const matchesGender = (prod) => {
-              if (chosenGender === "hombre") {
-                return prod.genero === "hombre" || prod.genero === "unisex";
-              }
-              if (chosenGender === "mujer") {
-                return prod.genero === "mujer" || prod.genero === "unisex";
-              }
-              if (chosenGender === "unisex") return prod.genero === "unisex";
-              return true;
-            };
-
-            const byId = new Map(available.map((p) => [String(p.id), p]));
-            if (Array.isArray(data?.recommendations)) {
-              for (const rec of data.recommendations) {
-                const match = byId.get(String(rec.id));
-                if (match && matchesGender(match)) {
-                  aiRec = {
-                    product: match,
-                    duracionEstimada: rec.duracionEstimada || "6–9 hrs",
-                    proyeccionEstimada: rec.proyeccionEstimada || "Moderada a alta",
-                    motivo: rec.motivo || "Seleccionada según tus respuestas y disponibilidad."
-                  };
-                  break;
-                }
-              }
-            }
-
-            if (data && !data.useFallback && String(data.reply || "").trim()) {
-              aiReply = String(data.reply).trim();
-            }
-          }
-        } catch (_) {}
-
-        const finalRec = aiRec || localBest[0] || null;
-        this.state.replyText =
-          aiReply || "Este es el perfume disponible que mejor se adapta a tus respuestas:";
-        this.state.recommendations = finalRec ? [finalRec] : [];
-      } finally {
-        this.isBusy = false;
-        this.saveState();
-        this.render(true);
-      }
-    }
-
-    updateProgressUI() {
-      const total = WIZARD_STEPS.length;
-      if (this.state.completed) {
-        this.stepCounterEl.textContent = `Recomendación · ${total} / ${total}`;
-        this.progressFillEl.style.width = "100%";
-        this.progressPctEl.textContent = "100%";
-        return;
-      }
-
-      const currentNum = this.state.stepIndex + 1;
-      const pct = Math.round((currentNum / total) * 100);
-      this.stepCounterEl.textContent = `Pregunta ${currentNum} / ${total}`;
-      this.progressFillEl.style.width = `${pct}%`;
-      this.progressPctEl.textContent = `${pct}%`;
-    }
-
-    render(animateStep = true) {
-      try {
-        this.updateProgressUI();
-        this.stageEl.innerHTML = "";
-
-        const panel = document.createElement("div");
-        const animClass = animateStep
-          ? this.state.direction === "backward"
-            ? "nsai-panel--enter-back"
-            : "nsai-panel--enter"
-          : "";
-        panel.className = `nsai-panel ${animClass}`.trim();
-
-        if (this.state.completed) {
-          const badges = [
-            this.state.answers.genero,
-            ...(this.state.answers.familias || []),
-            this.state.answers.intensidad,
-            this.state.answers.estacion,
-            this.state.answers.momentoDia
-          ].filter(Boolean);
-
-          panel.innerHTML = `
-            <div class="nsai-top-nav">
-              <button type="button" class="nsai-back-btn" id="nsaiBackBtn">← Atrás</button>
-              <button type="button" class="nsai-link-reset" id="nsaiRestartInline">Repetir test</button>
-            </div>
-            <h4 class="nsai-question">Tu perfume recomendado</h4>
-            <p class="nsai-reply-summary">${this.state.replyText}</p>
-            <div class="nsai-summary-tags">
-              ${badges.map((b) => `<span class="nsai-tag-pill">${b}</span>`).join("")}
-            </div>
-            <div class="nsai-recs" id="nsaiRecsContainer"></div>
-            <div class="nsai-footer-action">
-              <button type="button" class="nsai-btn-ghost" id="nsaiAnotherOneBtn" style="width:100%;padding:9px 12px;">
-                Sugerirme otro perfume disponible
-              </button>
-            </div>
-          `;
-
-          this.stageEl.appendChild(panel);
-          panel.querySelector("#nsaiBackBtn")?.addEventListener("click", () => this.goBack());
-          panel.querySelector("#nsaiRestartInline")?.addEventListener("click", () => this.resetQuiz());
-
-          const recsContainer = panel.querySelector("#nsaiRecsContainer");
-          const rec = this.state.recommendations[0];
-
-          if (this.isBusy) {
-            recsContainer.innerHTML = `<p class="nsai-reply-summary">Analizando el catálogo disponible...</p>`;
-          } else if (rec && rec.product) {
-            const prod = rec.product;
-            const firstPres = prod.presentaciones?.[0] || { ml: "50 ml", precio: prod.precioBase };
-            const notas =
-              Array.isArray(prod.acordes) && prod.acordes.length
-                ? prod.acordes.join(" · ")
-                : prod.categoria;
-
-            const card = document.createElement("article");
-            card.className = "nsai-rec-card nsai-rec-card--single";
-            card.innerHTML = `
-              <img src="${prod.imagen}" alt="${prod.nombre}" class="nsai-rec-card__img" loading="lazy" />
-              <div>
-                <div class="nsai-rec-card__top">
-                  <h4 class="nsai-rec-card__name">${prod.nombre}</h4>
-                  <span class="nsai-rec-card__price">${formatMoneyCOP(firstPres.precio)}</span>
-                </div>
-                <div class="nsai-rec-card__meta">
-                  ${prod.categoria} · ${prod.genero} · ${firstPres.ml} · Disponible
-                </div>
-                <div class="nsai-rec-card__specs">
-                  <strong>Notas:</strong> ${notas}<br/>
-                  <strong>Duración:</strong> ${rec.duracionEstimada} · <strong>Proyección:</strong> ${rec.proyeccionEstimada}
-                </div>
-                <p class="nsai-rec-card__reason">${rec.motivo}</p>
-                <div class="nsai-rec-card__actions">
-                  <button type="button" class="nsai-btn-gold" data-action="view">Ver fragancia</button>
-                  <button type="button" class="nsai-btn-ghost" data-action="bag">Agregar a la bolsa</button>
-                </div>
-              </div>
-            `;
-
-            card.querySelector('[data-action="view"]')?.addEventListener("click", () => {
-              this.focusProductInStore(prod.id);
-            });
-
-            card.querySelector('[data-action="bag"]')?.addEventListener("click", () => {
-              if (typeof window.addToCart === "function") {
-                window.addToCart(prod, firstPres);
-                this.toggleWindow(false);
-              } else {
-                this.focusProductInStore(prod.id);
-              }
-            });
-
-            recsContainer.appendChild(card);
-
-            panel.querySelector("#nsaiAnotherOneBtn")?.addEventListener("click", () => {
-              this.state.completed = false;
-              this.state.stepIndex = WIZARD_STEPS.length - 1;
-              this.handleNextOrFinish([String(prod.id)]);
-            });
-          }
-
-          this.stageEl.scrollTop = 0;
-          return;
-        }
-
-        const step = WIZARD_STEPS[this.state.stepIndex];
-        const isLast = this.state.stepIndex === WIZARD_STEPS.length - 1;
-        const canGoNext = isLast ? true : this.canProceedCurrentStep();
-
-        panel.innerHTML = `
-          <div class="nsai-top-nav">
-            <button
-              type="button"
-              class="nsai-back-btn"
-              id="nsaiBackBtn"
-              ${this.state.stepIndex === 0 ? "disabled" : ""}
-            >← Atrás</button>
-            <span class="nsai-step-badge">${step.multi ? "Selección múltiple" : "Selección única"}</span>
-          </div>
-
-          <h4 class="nsai-question">${step.question}</h4>
-          <p class="nsai-hint">${step.hint}</p>
-
-          <div class="nsai-choice-grid ${step.multi ? "nsai-choice-grid--compact" : ""}" id="nsaiChoiceGrid"></div>
-
-          <div class="nsai-footer-action">
-            <button
-              type="button"
-              class="nsai-primary-btn"
-              id="nsaiNextBtn"
-              ${canGoNext ? "" : "disabled"}
-            >
-              ${isLast ? "Finalizar" : "Siguiente pregunta"}
-            </button>
-          </div>
-        `;
-
-        this.stageEl.appendChild(panel);
-
-        panel.querySelector("#nsaiBackBtn")?.addEventListener("click", () => this.goBack());
-        panel.querySelector("#nsaiNextBtn")?.addEventListener("click", () => this.handleNextOrFinish());
-
-        const grid = panel.querySelector("#nsaiChoiceGrid");
-        step.options.forEach((opt, index) => {
-          const selected = this.isOptionSelected(step, opt.value);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `nsai-choice-card ${selected ? "is-selected" : ""}`;
-          btn.style.animationDelay = `${Math.min(index * 26, 260)}ms`;
-          btn.innerHTML = `
-            <span class="nsai-choice-indicator ${step.multi ? "is-check" : "is-radio"}"></span>
-            <span class="nsai-choice-text">
-              <span class="nsai-choice-label">${opt.label}</span>
-              ${opt.desc ? `<span class="nsai-choice-desc">${opt.desc}</span>` : ""}
-            </span>
-            <span class="nsai-choice-icon" aria-hidden="true">${opt.icon}</span>
-          `;
-
-          btn.addEventListener("click", () => {
-            this.selectOption(opt.value);
-          });
-
-          grid.appendChild(btn);
-        });
-
-        this.stageEl.scrollTop = 0;
-      } catch (e) {
-        console.error("Error renderizando NUIT SCENT AI:", e);
-      }
-    }
-
-    bindEvents() {
-      this.openBtn?.addEventListener("click", () => this.toggleWindow(true));
-      this.bubbleEl?.addEventListener("click", () => this.toggleWindow(true));
-      this.bubbleEl?.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          this.toggleWindow(true);
-        }
-      });
-      this.closeBtn?.addEventListener("click", () => this.toggleWindow(false));
-      this.resetBtn?.addEventListener("click", () => this.resetQuiz());
-
-      this.formEl?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const note = String(this.inputEl?.value || "").trim();
-        this.state.answers.notaLibre = note;
-        this.saveState();
-        if (note && this.state.completed) {
-          this.handleNextOrFinish();
-        }
-      });
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      window.nuitScentAI = new NuitScentAI();
+  function saveState(state) {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          stepIndex: state.stepIndex,
+          answers: state.answers,
+          recommendations: state.recommendations,
+          excludedIds: state.excludedIds
+        })
+      );
+    } catch (_) {}
+  }
+
+  function ensureExistingLauncher(root) {
+    // Elimina cualquier instancia duplicada inyectada antes y conserva solo el launcher original
+    root.querySelectorAll("#nsaiBubbleBtn, #nsaiPanel").forEach((el) => el.remove());
+
+    let launcherWrap = root.querySelector(".nsai-launcher-wrap");
+    let winEl = root.querySelector(".nsai-window");
+
+    if (!launcherWrap) {
+      launcherWrap = document.createElement("div");
+      launcherWrap.className = "nsai-launcher-wrap";
+      launcherWrap.innerHTML = `
+        <div class="nsai-welcome-bubble" id="nsaiWelcomeBubble">
+          <strong>NUIT SCENT AI</strong>
+          Encuentra tu fragancia ideal con NUIT AI
+        </div>
+        <button type="button" class="nsai-avatar-btn" id="nsaiAvatarBtn" aria-label="Abrir NUIT SCENT AI">
+          ${avatarVisualMarkup(62)}
+          <span class="nsai-pulse-indicator" aria-hidden="true"></span>
+        </button>
+      `;
+      root.appendChild(launcherWrap);
+    }
+
+    if (!winEl) {
+      winEl = document.createElement("div");
+      winEl.className = "nsai-window";
+      winEl.id = "nsaiWindow";
+      winEl.innerHTML = `
+        <div class="nsai-header">
+          <div class="nsai-advisor-meta">
+            <div class="nsai-mini-avatar">${avatarVisualMarkup(36)}</div>
+            <div class="nsai-title-group">
+              <h3>NUIT SCENT AI</h3>
+              <div class="nsai-status">
+                <span class="nsai-status-dot"></span>
+                <span>Asesor olfativo NUIT PERFUMERÍA</span>
+              </div>
+            </div>
+          </div>
+          <div class="nsai-header-actions">
+            <button type="button" class="nsai-icon-btn" id="nsaiResetTopBtn" title="Reiniciar" aria-label="Reiniciar">↺</button>
+            <button type="button" class="nsai-icon-btn" id="nsaiCloseBtn" title="Cerrar" aria-label="Cerrar">✕</button>
+          </div>
+        </div>
+        <div class="nsai-progress-wrap">
+          <div class="nsai-progress-track">
+            <div class="nsai-progress-fill" id="nsaiProgressFill" style="width:0%"></div>
+          </div>
+          <span class="nsai-progress-pct" id="nsaiProgressPct">0%</span>
+        </div>
+        <div class="nsai-stage" id="nsaiStage"></div>
+        <form class="nsai-form" id="nsaiQuickForm">
+          <input type="text" class="nsai-input" id="nsaiQuickInput" placeholder="Ej. fresco cítrico para diario..." autocomplete="off" />
+          <button type="submit" class="nsai-send-btn" aria-label="Buscar">➤</button>
+        </form>
+      `;
+      root.appendChild(winEl);
+    }
+
+    return { launcherWrap, winEl };
+  }
+
+  function enableDragOnRoot(root, handle) {
+    if (!root || !handle || root.dataset.nsaiDragReady === "1") return;
+    root.dataset.nsaiDragReady = "1";
+
+    let isDown = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let baseLeft = 0;
+    let baseTop = 0;
+    const DRAG_THRESHOLD = 6;
+
+    function clampPos(left, top) {
+      const pad = 10;
+      const w = root.offsetWidth || 72;
+      const h = root.offsetHeight || 72;
+      const maxLeft = Math.max(pad, window.innerWidth - w - pad);
+      const maxTop = Math.max(pad, window.innerHeight - h - pad);
+      return {
+        left: Math.min(Math.max(pad, left), maxLeft),
+        top: Math.min(Math.max(pad, top), maxTop)
+      };
+    }
+
+    handle.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+
+        const rect = root.getBoundingClientRect();
+        isDown = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        baseLeft = rect.left;
+        baseTop = rect.top;
+
+        root.style.position = "fixed";
+        root.style.left = `${rect.left}px`;
+        root.style.top = `${rect.top}px`;
+        root.style.right = "auto";
+        root.style.bottom = "auto";
+        root.classList.add("is-dragging");
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (!moved && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+          moved = true;
+        }
+
+        if (moved) {
+          const clamped = clampPos(baseLeft + dx, baseTop + dy);
+          root.style.left = `${clamped.left}px`;
+          root.style.top = `${clamped.top}px`;
+        }
+      },
+      { passive: true }
+    );
+
+    function finishDrag() {
+      if (!isDown) return;
+      isDown = false;
+      root.classList.remove("is-dragging");
+
+      if (moved) {
+        const blockClick = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          ev.stopImmediatePropagation();
+        };
+        handle.addEventListener("click", blockClick, { capture: true, once: true });
+        setTimeout(() => {
+          handle.removeEventListener("click", blockClick, { capture: true });
+        }, 90);
+      }
+    }
+
+    window.addEventListener("pointerup", finishDrag);
+    window.addEventListener("pointercancel", finishDrag);
+
+    window.addEventListener("resize", () => {
+      if (!root.style.left || !root.style.top) return;
+      const rect = root.getBoundingClientRect();
+      const clamped = clampPos(rect.left, rect.top);
+      root.style.left = `${clamped.left}px`;
+      root.style.top = `${clamped.top}px`;
     });
+  }
+
+  function initWidget() {
+    let root = document.querySelector(".nsai-root");
+    if (!root) {
+      root = document.createElement("div");
+      root.className = "nsai-root";
+      document.body.appendChild(root);
+    }
+
+    const { launcherWrap, winEl } = ensureExistingLauncher(root);
+
+    let catalogCache = normalizeCatalogItems(CATALOGO_REAL_NUIT);
+    loadLiveCatalog().then((items) => {
+      if (items.length) catalogCache = items;
+    });
+
+    const state = loadState();
+    const avatarBtn = launcherWrap.querySelector(".nsai-avatar-btn") || launcherWrap;
+    const welcomeBubble = launcherWrap.querySelector(".nsai-welcome-bubble");
+    const closeBtn = winEl.querySelector("#nsaiCloseBtn");
+    const resetTopBtn = winEl.querySelector("#nsaiResetTopBtn");
+    const stageEl = winEl.querySelector("#nsaiStage");
+    const progressFill = winEl.querySelector("#nsaiProgressFill");
+    const progressPct = winEl.querySelector("#nsaiProgressPct");
+    const quickForm = winEl.querySelector("#nsaiQuickForm");
+    const quickInput = winEl.querySelector("#nsaiQuickInput");
+
+    function updateProgress() {
+      const pct =
+        state.stepIndex >= WIZARD_STEPS.length
+          ? 100
+          : Math.round((state.stepIndex / WIZARD_STEPS.length) * 100);
+      if (progressFill) progressFill.style.width = `${pct}%`;
+      if (progressPct) progressPct.textContent = `${pct}%`;
+    }
+
+    function setOpen(open) {
+      state.open = Boolean(open);
+      winEl.classList.toggle("is-open", state.open);
+      if (state.open) render();
+    }
+
+    function resetAll() {
+      state.stepIndex = 0;
+      state.answers = { genero: "", familias: [], intensidad: "", estacion: "", momentoDia: "" };
+      state.recommendations = [];
+      state.excludedIds = [];
+      saveState(state);
+      render();
+    }
+
+    function computeResults(extraNote = "") {
+      const localRecs = scoreSingleRecommendation(
+        catalogCache,
+        state.answers,
+        extraNote,
+        state.excludedIds
+      );
+      state.recommendations = localRecs;
+      saveState(state);
+
+      fetch(ENDPOINT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          answers: state.answers,
+          extraNote,
+          excludedIds: state.excludedIds,
+          catalogNames: catalogCache.map((c) => c.nombre)
+        })
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && Array.isArray(data.recommendations) && data.recommendations.length) {
+            state.recommendations = data.recommendations;
+            saveState(state);
+            if (state.open) render();
+          }
+        })
+        .catch(() => {});
+    }
+
+    function render() {
+      updateProgress();
+      if (!stageEl) return;
+
+      if (state.stepIndex >= WIZARD_STEPS.length) {
+        if (!state.recommendations.length) computeResults();
+        const rec = state.recommendations[0];
+        if (!rec || !rec.product) {
+          stageEl.innerHTML = `<div class="nsai-panel nsai-panel--enter"><p class="nsai-reply-summary">No hay fragancias disponibles con este filtro.</p><button type="button" class="nsai-primary-btn" id="nsaiEmptyReset">Reiniciar test</button></div>`;
+          stageEl.querySelector("#nsaiEmptyReset")?.addEventListener("click", resetAll);
+          return;
+        }
+
+        const p = rec.product;
+        const pres = p.presentaciones?.[0]?.ml || "50 ml";
+        const price = p.presentaciones?.[0]?.precio || p.precioBase || 35000;
+
+        stageEl.innerHTML = `
+          <div class="nsai-panel nsai-panel--enter">
+            <div class="nsai-top-nav">
+              <button type="button" class="nsai-back-btn" id="nsaiBackFromRes">← Atrás</button>
+              <span class="nsai-step-badge">Recomendación NUIT</span>
+              <button type="button" class="nsai-link-reset" id="nsaiResetRes">Reiniciar</button>
+            </div>
+            <div class="nsai-summary-tags">
+              ${[
+                state.answers.genero,
+                ...(state.answers.familias || []),
+                state.answers.intensidad,
+                state.answers.estacion,
+                state.answers.momentoDia
+              ]
+                .filter(Boolean)
+                .map((t) => `<span class="nsai-tag-pill">${t}</span>`)
+                .join("")}
+            </div>
+            <div class="nsai-recs">
+              <article class="nsai-rec-card">
+                <img class="nsai-rec-card__img" src="${p.imagen}" alt="${p.nombre}" />
+                <div>
+                  <div class="nsai-rec-card__top">
+                    <h4 class="nsai-rec-card__name">${p.nombre}</h4>
+                    <span class="nsai-rec-card__price">${formatMoneyCOP(price)}</span>
+                  </div>
+                  <div class="nsai-rec-card__meta">${p.categoria} · ${pres}</div>
+                  <div class="nsai-rec-card__specs">Duración: ${rec.duracionEstimada} · Proyección: ${rec.proyeccionEstimada}</div>
+                  <p class="nsai-rec-card__reason">${rec.motivo}</p>
+                  <div class="nsai-rec-card__actions">
+                    <button type="button" class="nsai-btn-gold" id="nsaiAddBtn">Agregar a la bolsa</button>
+                    <button type="button" class="nsai-btn-ghost" id="nsaiNextOptBtn">Otra opción</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        `;
+
+        stageEl.querySelector("#nsaiBackFromRes")?.addEventListener("click", () => {
+          state.stepIndex = WIZARD_STEPS.length - 1;
+          saveState(state);
+          render();
+        });
+
+        stageEl.querySelector("#nsaiResetRes")?.addEventListener("click", resetAll);
+
+        stageEl.querySelector("#nsaiAddBtn")?.addEventListener("click", () => {
+          if (typeof window.addProductToCart === "function") {
+            window.addProductToCart(p.nombre, pres, price, p.imagen);
+          } else {
+            document.dispatchEvent(
+              new CustomEvent("nuit:add-to-cart", {
+                detail: { nombre: p.nombre, ml: pres, precio: price, imagen: p.imagen }
+              })
+            );
+          }
+          setOpen(false);
+        });
+
+        stageEl.querySelector("#nsaiNextOptBtn")?.addEventListener("click", () => {
+          state.excludedIds.push(String(p.id));
+          computeResults();
+          render();
+        });
+        return;
+      }
+
+      const step = WIZARD_STEPS[state.stepIndex];
+      const currentVal = state.answers[step.key];
+      const compactGrid = step.options.length > 5;
+
+      stageEl.innerHTML = `
+        <div class="nsai-panel nsai-panel--enter">
+          <div class="nsai-top-nav">
+            <button type="button" class="nsai-back-btn" id="nsaiPrevBtn" ${state.stepIndex === 0 ? "disabled" : ""}>← Atrás</button>
+            <span class="nsai-step-badge">Paso ${state.stepIndex + 1} de ${WIZARD_STEPS.length}</span>
+            <button type="button" class="nsai-link-reset" id="nsaiResetStep">Reiniciar</button>
+          </div>
+          <h4 class="nsai-question">${step.question}</h4>
+          <p class="nsai-hint">${step.hint}</p>
+          <div class="nsai-choice-grid ${compactGrid ? "nsai-choice-grid--compact" : ""}">
+            ${step.options
+              .map((opt) => {
+                const selected = step.multi
+                  ? Array.isArray(currentVal) && currentVal.includes(opt.value)
+                  : currentVal === opt.value;
+                return `
+                  <button type="button" class="nsai-choice-card ${selected ? "is-selected" : ""}" data-value="${opt.value}">
+                    <span class="nsai-choice-indicator ${step.multi ? "is-check" : "is-radio"}"></span>
+                    <span class="nsai-choice-text">
+                      <span class="nsai-choice-label">${opt.label}</span>
+                      ${opt.desc ? `<span class="nsai-choice-desc">${opt.desc}</span>` : ""}
+                    </span>
+                    <span class="nsai-choice-icon">${opt.icon}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+          ${
+            step.multi
+              ? `<div class="nsai-footer-action"><button type="button" class="nsai-primary-btn" id="nsaiContinueMulti">Continuar</button></div>`
+              : ""
+          }
+        </div>
+      `;
+
+      stageEl.querySelectorAll(".nsai-choice-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const val = card.dataset.value;
+          if (step.multi) {
+            const list = Array.isArray(state.answers.familias) ? [...state.answers.familias] : [];
+            const idx = list.indexOf(val);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.push(val);
+            state.answers.familias = list;
+            saveState(state);
+            render();
+          } else {
+            state.answers[step.key] = val;
+            state.stepIndex += 1;
+            if (state.stepIndex >= WIZARD_STEPS.length) {
+              state.excludedIds = [];
+              computeResults();
+            } else {
+              saveState(state);
+            }
+            render();
+          }
+        });
+      });
+
+      stageEl.querySelector("#nsaiPrevBtn")?.addEventListener("click", () => {
+        if (state.stepIndex > 0) {
+          state.stepIndex -= 1;
+          saveState(state);
+          render();
+        }
+      });
+
+      stageEl.querySelector("#nsaiResetStep")?.addEventListener("click", resetAll);
+      stageEl.querySelector("#nsaiContinueMulti")?.addEventListener("click", () => {
+        state.stepIndex += 1;
+        saveState(state);
+        render();
+      });
+    }
+
+    avatarBtn?.addEventListener("click", () => setOpen(!state.open));
+    welcomeBubble?.addEventListener("click", () => setOpen(true));
+    closeBtn?.addEventListener("click", () => setOpen(false));
+    resetTopBtn?.addEventListener("click", resetAll);
+
+    quickForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const note = String(quickInput?.value || "").trim();
+      if (!note) return;
+      state.stepIndex = WIZARD_STEPS.length;
+      state.excludedIds = [];
+      computeResults(note);
+      setOpen(true);
+      render();
+      if (quickInput) quickInput.value = "";
+    });
+
+    enableDragOnRoot(root, launcherWrap);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initWidget);
   } else {
-    window.nuitScentAI = new NuitScentAI();
+    initWidget();
   }
 })();
