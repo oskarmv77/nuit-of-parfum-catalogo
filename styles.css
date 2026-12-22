@@ -1777,6 +1777,14 @@ button, input, select, textarea,
   transition: opacity 0.25s ease;
 }
 
+.nuit-chord-backdrop[hidden] {
+  display: none !important;
+}
+
+.nuit-chord-backdrop:not(.is-open) {
+  pointer-events: none;
+}
+
 .nuit-chord-backdrop.is-open {
   opacity: 1;
 }
