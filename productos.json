@@ -1,7 +1,175 @@
 {
-    "actualizado_en": "2026-12-14T00:56:11+01:00",
-    "total": 32,
+    "actualizado_en": "2026-12-22T04:48:51+01:00",
+    "total": 40,
     "productos": [
+        {
+            "id": 46,
+            "nombre": "AMBER OUD GOLD",
+            "descripcion": "Fragancia oriental amaderada que combina la frescura cítrica de la bergamota y el limón con especias aromáticas y maderas nobles. Su fondo de ámbar, resinas y almizcle crea un aroma cálido, intenso y sofisticado.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1797909948_d3c1de0d.png",
+            "imagen_acordes": "",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 45,
+            "nombre": "ODYSSEY AQUA",
+            "descripcion": "Fragancia amaderada aromática con una salida cítrica y refrescante, acompañada de menta y lavanda. Su fondo de ambroxan, ciprés y pachulí aporta profundidad, masculinidad y una sensación limpia y moderna.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "hombre",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1797909407_d45bd564.png",
+            "imagen_acordes": "",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 44,
+            "nombre": "360°",
+            "descripcion": "Fragancia floral fresca y delicada que combina notas frutales, flores blancas y matices aromáticos sobre un fondo cálido de almizcle, sándalo y vainilla. Un aroma femenino, limpio y elegante para todos los días.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1797908387_b4edc792.png",
+            "imagen_acordes": "",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 43,
+            "nombre": "SORBETTO ROSSO",
+            "descripcion": "Fragancia frutal y acuática que evoca la frescura del verano. Combina jugosas frutas rojas, sandía y notas marinas con un fondo dulce de praliné, almizcle y ámbar.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1797907873_2d11d6e5.png",
+            "imagen_acordes": "",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 42,
+            "nombre": "TORINO 22",
+            "descripcion": "Fragancia amaderada aromática que combina la frescura del eucalipto y la bergamota con la intensidad del azafrán, la yerba mate y las maderas. Un aroma sofisticado, fresco y energizante.",
+            "categoria": "Nicho",
+            "categoria_slug": "nicho",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1797907561_f9593a94.png",
+            "imagen_acordes": "",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 41,
+            "nombre": "HAWAS FIRE",
+            "descripcion": "Fragancia aromática acuática que combina la frescura de las notas marinas con la elegancia del jazmín egipcio y la profundidad del ámbar gris. Un aroma moderno, intenso y refrescante.",
+            "categoria": "Árabes",
+            "categoria_slug": "arabes",
+            "genero": "unisex",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1797907188_13eb080a.png",
+            "imagen_acordes": "",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 40,
+            "nombre": "GOOD GIRL SUPREME",
+            "descripcion": "Una fragancia oriental floral, sensual y sofisticada que combina frutos del bosque, jazmín egipcio, haba tonka y vetiver. Un aroma intenso y cautivador para mujeres que buscan destacar.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1797906725_ea233f0c.png",
+            "imagen_acordes": "",
+            "agotado": false,
+            "destacado": false
+        },
+        {
+            "id": 39,
+            "nombre": "GAIA",
+            "descripcion": "Fragancia floral elegante y envolvente que combina la delicadeza de la jacarandá, la sofisticación de la orquídea y la sensualidad de la magnolia. Ideal para destacar con feminidad y distinción.",
+            "categoria": "Diseñador",
+            "categoria_slug": "disenador",
+            "genero": "mujer",
+            "precio": 35000,
+            "tallas": [
+                {
+                    "ml": "50",
+                    "precio": 35000,
+                    "stock": null
+                }
+            ],
+            "acordes": [],
+            "imagen": "img/p_1797906261_3972ca74.png",
+            "imagen_acordes": "",
+            "agotado": false,
+            "destacado": false
+        },
         {
             "id": 37,
             "nombre": "IMAGINATION",
