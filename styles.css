@@ -10,9 +10,9 @@
   --gold-glow: rgba(212, 175, 55, 0.22);
   --border-subtle: rgba(255, 255, 255, 0.09);
   --border-gold: rgba(212, 175, 55, 0.35);
-  --font-display: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
-  --font-serif: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
-  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Liberation Serif', 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+  --font-serif: 'Liberation Serif', 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+  --font-sans: 'Liberation Serif', Georgia, 'Times New Roman', serif;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 24px;
@@ -36,7 +36,7 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.65;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.015em;
   font-feature-settings: "kern" 1, "liga" 1;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -53,7 +53,9 @@ a {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font-family: inherit;
 }
 
@@ -1731,5 +1733,177 @@ input {
 
   .showcase-item__info {
     display: none;
+  }
+}
+
+/* Móvil: ocultar Tamaño, precio suelto y DISPONIBLE en el Hero */
+@media (max-width: 900px) {
+  .hero__size-box,
+  .hero__price-row,
+  .hero__stock-tag {
+    display: none !important;
+  }
+
+  .hero__title {
+    margin-bottom: 12px;
+  }
+
+  .hero__cta-row {
+    margin-bottom: 14px;
+  }
+}
+/* Tipografía elegante uniforme con Liberation Serif en toda la página estática */
+body,
+h1, h2, h3, h4, h5, h6,
+p, a, span, li, label, strong, em,
+button, input, select, textarea,
+.site-header, .hero-section, .catalog-section,
+.education-section, .bestsellers-section, .reviews-section,
+.site-footer, .cart-drawer, .nuit-promo-card, .nsai-root {
+  font-family: 'Liberation Serif', Georgia, 'Times New Roman', serif !important;
+}
+
+/* Cuadro modal de acordes al hacer clic en la imagen del perfume */
+.nuit-chord-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.nuit-chord-backdrop.is-open {
+  opacity: 1;
+}
+
+.nuit-chord-modal {
+  position: relative;
+  width: min(680px, 95vw);
+  max-height: 90svh;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 22px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, #17171b 0%, #0d0d10 100%);
+  border: 1px solid var(--border-gold);
+  color: var(--text-primary);
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.75);
+}
+
+.nuit-chord-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.nuit-chord-close:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.nuit-chord-media {
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  align-self: start;
+}
+
+.nuit-chord-media img {
+  max-height: 280px;
+  width: auto;
+  object-fit: contain;
+}
+
+.nuit-chord-meta {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.nuit-chord-title {
+  margin: 0 0 8px;
+  font-size: 1.65rem;
+  line-height: 1.1;
+}
+
+.nuit-chord-desc {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.nuit-chord-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.nuit-chord-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.nuit-chord-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-gold);
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+}
+
+.nuit-chord-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.nuit-chord-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.nuit-chord-price {
+  font-size: 1.3rem;
+  color: var(--gold);
+}
+
+@media (max-width: 640px) {
+  .nuit-chord-modal {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .nuit-chord-media img {
+    max-height: 200px;
   }
 }

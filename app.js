@@ -312,6 +312,128 @@ function renderHero() {
   }
 }
 
+function ensureChordModal() {
+  if (document.getElementById("nuitChordBackdrop")) return;
+
+  const backdrop = document.createElement("div");
+  backdrop.id = "nuitChordBackdrop";
+  backdrop.className = "nuit-chord-backdrop";
+  backdrop.hidden = true;
+  backdrop.setAttribute("role", "dialog");
+  backdrop.setAttribute("aria-modal", "true");
+  backdrop.setAttribute("aria-labelledby", "nuitChordTitle");
+
+  backdrop.innerHTML = `
+    <div class="nuit-chord-modal">
+      <button type="button" class="nuit-chord-close" id="nuitChordCloseBtn" aria-label="Cerrar acordes">✕</button>
+      <div class="nuit-chord-media">
+        <img id="nuitChordImg" src="" alt="" />
+      </div>
+      <div class="nuit-chord-body">
+        <p class="nuit-chord-meta" id="nuitChordMeta"></p>
+        <h3 class="nuit-chord-title" id="nuitChordTitle"></h3>
+        <p class="nuit-chord-desc" id="nuitChordDesc"></p>
+        <div class="nuit-chord-section">
+          <span class="nuit-chord-label">Acordes principales</span>
+          <div class="nuit-chord-chips" id="nuitChordChips"></div>
+        </div>
+        <div class="nuit-chord-sizes" id="nuitChordSizes"></div>
+        <div class="nuit-chord-footer">
+          <strong class="nuit-chord-price" id="nuitChordPrice"></strong>
+          <button type="button" class="btn-pill-primary" id="nuitChordAddBtn">
+            <span>Agregar a la bolsa</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(backdrop);
+
+  const closeModal = () => {
+    backdrop.classList.remove("is-open");
+    backdrop.hidden = true;
+  };
+
+  document.getElementById("nuitChordCloseBtn")?.addEventListener("click", closeModal);
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !backdrop.hidden) closeModal();
+  });
+}
+
+function openChordModal(prod) {
+  if (!prod) return;
+  ensureChordModal();
+
+  const backdrop = document.getElementById("nuitChordBackdrop");
+  const imgEl = document.getElementById("nuitChordImg");
+  const metaEl = document.getElementById("nuitChordMeta");
+  const titleEl = document.getElementById("nuitChordTitle");
+  const descEl = document.getElementById("nuitChordDesc");
+  const chipsEl = document.getElementById("nuitChordChips");
+  const sizesEl = document.getElementById("nuitChordSizes");
+  const priceEl = document.getElementById("nuitChordPrice");
+  const addBtn = document.getElementById("nuitChordAddBtn");
+
+  let selectedIdx = 0;
+  const presentations = prod.presentaciones?.length
+    ? prod.presentaciones
+    : [{ ml: "50 ml", precio: prod.precioBase }];
+
+  const visualSrc = prod.imagenAcordes || getProductImage(prod, false);
+  if (imgEl) {
+    imgEl.src = visualSrc;
+    imgEl.alt = `Acordes de ${prod.nombre}`;
+  }
+  if (metaEl) metaEl.textContent = `${prod.categoria} · ${prod.genero.toUpperCase()}`;
+  if (titleEl) titleEl.textContent = prod.nombre;
+  if (descEl) descEl.textContent = prod.descripcion || "Fragancia de colección.";
+
+  if (chipsEl) {
+    const chords = prod.acordes?.length ? prod.acordes : [prod.categoria, "Aromático"];
+    chipsEl.innerHTML = chords
+      .map((chord) => `<span class="nuit-chord-chip">${chord}</span>`)
+      .join("");
+  }
+
+  const syncPresentation = () => {
+    const pres = presentations[selectedIdx] || presentations[0];
+    if (priceEl) priceEl.textContent = formatCOP(pres.precio);
+    if (addBtn) {
+      addBtn.disabled = Boolean(prod.agotado);
+      addBtn.onclick = () => {
+        backdrop.classList.remove("is-open");
+        backdrop.hidden = true;
+        addToCart(prod, pres);
+      };
+    }
+  };
+
+  if (sizesEl) {
+    sizesEl.innerHTML = "";
+    presentations.forEach((pres, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `size-pill ${idx === selectedIdx ? "is-active" : ""}`;
+      btn.textContent = pres.ml;
+      btn.addEventListener("click", () => {
+        selectedIdx = idx;
+        sizesEl.querySelectorAll(".size-pill").forEach((b, i) => b.classList.toggle("is-active", i === idx));
+        syncPresentation();
+      });
+      sizesEl.appendChild(btn);
+    });
+  }
+
+  syncPresentation();
+  backdrop.hidden = false;
+  requestAnimationFrame(() => backdrop.classList.add("is-open"));
+}
+
 function getFilteredProducts() {
   const term = state.search.trim().toLowerCase();
 
@@ -390,6 +512,12 @@ function renderCatalog() {
       </div>
     `;
 
+    const mediaBox = card.querySelector(".product-card__media");
+    if (mediaBox) {
+      mediaBox.style.cursor = "pointer";
+      mediaBox.addEventListener("click", () => openChordModal(prod));
+    }
+
     card.querySelector(".btn-card-add")?.addEventListener("click", () => {
       addToCart(prod, pres);
     });
@@ -423,6 +551,12 @@ function renderBestsellers() {
         <span aria-hidden="true">↗</span>
       </button>
     `;
+
+    const topBox = card.querySelector(".bestseller-card__top");
+    if (topBox) {
+      topBox.style.cursor = "pointer";
+      topBox.addEventListener("click", () => openChordModal(prod));
+    }
 
     card.querySelector("button")?.addEventListener("click", () => {
       addToCart(prod, pres);
