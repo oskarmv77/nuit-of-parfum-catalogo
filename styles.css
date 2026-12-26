@@ -527,13 +527,16 @@ textarea {
 }
 
 .pyramid-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
   gap: 10px;
+  align-items: baseline;
   font-size: 0.82rem;
 }
 
 .pyramid-item__label {
-  min-width: 66px;
+  min-width: 0;
+  white-space: nowrap;
   color: var(--gold-soft);
   font-weight: 600;
 }
@@ -806,6 +809,7 @@ textarea {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
 
@@ -828,6 +832,7 @@ textarea {
 
 .product-card__media {
   position: relative;
+  isolation: isolate;
   aspect-ratio: 4 / 3;
   background: #FFFFFF;
   display: flex;
@@ -838,6 +843,8 @@ textarea {
 }
 
 .product-card__img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -850,30 +857,35 @@ textarea {
 
 .product-card__ml {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background: rgba(10, 10, 10, 0.78);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--border-gold);
-  color: var(--gold);
-  font-size: 0.74rem;
-  font-weight: 600;
+  top: 8px;
+  left: 10px;
+  z-index: 6;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  color: #8A6512;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 .product-card__status {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px 10px;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  padding: 3px 8px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-secondary);
-  font-size: 0.7rem;
+  background: rgba(10, 10, 10, 0.72);
+  color: var(--text-primary);
+  font-size: 0.65rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  pointer-events: none;
 }
 
 .product-card__body {
@@ -931,6 +943,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   padding-top: 12px;
   border-top: 1px solid var(--border-subtle);
@@ -944,6 +957,7 @@ textarea {
   font-size: 1.08rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--text-primary);
 }
 
@@ -1465,7 +1479,7 @@ textarea {
   }
 }
 
-/* Móvil: video de fondo y todo el contenido (.hero__left y .hero__right) visible encima */
+/* Móvil: video de fondo, pirámide sin recortes y carril de miniaturas a la derecha */
 @media (max-width: 900px) {
   .header__nav {
     display: none;
@@ -1494,7 +1508,7 @@ textarea {
     position: relative;
     min-height: 100svh;
     padding-top: 84px;
-    padding-bottom: 22px;
+    padding-bottom: 48px;
     align-items: stretch;
     overflow: hidden;
   }
@@ -1504,13 +1518,15 @@ textarea {
     z-index: 4;
     display: flex;
     flex-direction: column;
-    min-height: calc(100svh - 106px);
+    min-height: calc(100svh - 132px);
+    padding-left: 14px;
+    padding-right: 14px;
+    overflow-x: clip;
   }
 
-  /* 1. Video de fondo en capa inferior */
   .hero__center {
     position: absolute;
-    inset: -84px -4.5vw -22px;
+    inset: -84px -4.5vw -48px;
     z-index: 1;
     min-height: 100%;
     padding: 0;
@@ -1555,7 +1571,6 @@ textarea {
     z-index: 2;
   }
 
-  /* 2. Grid del Hero encima del video */
   .hero__grid {
     position: static;
     z-index: 5;
@@ -1576,6 +1591,8 @@ textarea {
     flex-direction: column;
     gap: 6px;
     padding-top: 2px;
+    padding-right: 64px;
+    min-width: 0;
   }
 
   .hero__kicker {
@@ -1585,35 +1602,20 @@ textarea {
   }
 
   .hero__title {
-    margin: 0;
+    margin: 0 0 12px;
     font-size: clamp(1.9rem, 7.6vw, 2.55rem);
     line-height: 1.02;
   }
 
-  .hero__size-box {
-    margin: 4px 0 2px;
-    gap: 8px;
-  }
-
-  .hero__size-box > a,
-  .hero__size-box > button:not(.size-pill) {
+  .hero__size-box,
+  .hero__price-row,
+  .hero__stock-tag {
     display: none !important;
   }
 
-  .hero__price-row {
-    margin: 2px 0 4px;
-    gap: 10px;
-    align-items: baseline;
-  }
-
-  .hero__price {
-    font-size: 1.55rem;
-  }
-
-  /* Botón "Agregar a la bolsa" con ancho natural, sin estirarse */
   .hero__cta-row {
-    margin: 2px 0 4px;
-    padding-right: 54px;
+    margin: 2px 0 14px;
+    padding-right: 0;
     justify-content: flex-start;
   }
 
@@ -1628,28 +1630,30 @@ textarea {
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
   }
 
-  /* Pirámide transparente para ver mejor el video */
   .hero__pyramid {
+    position: relative;
+    z-index: 6;
     display: grid;
-    gap: 2px;
-    padding: 4px 0;
-    margin: 2px 58px auto 0;
+    gap: 4px;
+    padding: 6px 8px;
+    margin: 2px 0 auto;
     max-width: 100%;
     border-top: none;
-    border-left: none;
-    background: transparent !important;
+    border-radius: 10px;
+    background: rgba(10, 10, 10, 0.45) !important;
     backdrop-filter: none !important;
     box-shadow: none;
+    overflow: visible;
   }
 
   .pyramid-item {
+    grid-template-columns: 56px minmax(0, 1fr);
     font-size: 0.68rem;
     gap: 6px;
     align-items: baseline;
   }
 
   .pyramid-item__label {
-    min-width: 48px;
     font-size: 0.66rem;
     color: var(--gold);
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
@@ -1667,39 +1671,41 @@ textarea {
     text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
   }
 
-  /* 3. Selección Destacada (.hero__right) como carril compacto a la derecha */
   .hero__right {
     position: fixed;
     top: 50%;
     right: 10px;
+    bottom: auto;
+    left: auto;
     transform: translateY(-50%);
     z-index: 40;
     width: auto;
-    max-width: 50px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
+    max-width: 54px;
     padding: 6px 4px;
     border-radius: var(--radius-pill);
-    background: rgba(12, 12, 15, 0.72);
-    backdrop-filter: blur(12px);
+    background: rgba(12, 12, 15, 0.78);
     border: 1px solid var(--border-gold);
+    backdrop-filter: blur(12px);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
   }
 
-  .hero__list-title {
+  .hero__list-title,
+  .showcase-item__info {
     display: none;
   }
 
   .hero__showcase-list {
+    position: static !important;
+    transform: none !important;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    max-height: 56svh;
+    gap: 8px;
+    padding: 0;
+    max-height: min(58svh, 340px);
     overflow-y: auto;
-    scrollbar-width: none;
-    perspective: none;
+    background: transparent !important;
+    border: none !important;
+    backdrop-filter: none !important;
   }
 
   .hero__showcase-list::-webkit-scrollbar {
@@ -1707,14 +1713,13 @@ textarea {
   }
 
   .showcase-item {
-    width: 38px;
-    height: 38px;
-    padding: 2px;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
     border-radius: 50%;
     justify-content: center;
-    gap: 0;
-    background: rgba(20, 20, 24, 0.85);
-    backdrop-filter: none;
+    flex-shrink: 0;
     transform: none !important;
   }
 
@@ -1726,40 +1731,61 @@ textarea {
   }
 
   .showcase-item__thumb {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
   }
+}
 
-  .showcase-item__info {
-    display: none;
+/* 2 columnas en móvil y 50 ml compacto sin fondo */
+@media (max-width: 768px) {
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .product-card__media {
+    aspect-ratio: 1 / 1;
+    padding: 10px;
+  }
+
+  .product-card__ml {
+    top: 7px;
+    left: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    font-size: 0.58rem;
+  }
+
+  .product-card__body {
+    padding: 12px;
+  }
+
+  .product-card__title {
+    font-size: 1.02rem;
+  }
+
+  .product-card__price {
+    font-size: 0.95rem;
+  }
+
+  .btn-card-add {
+    padding: 6px 10px;
+    font-size: 0.72rem;
   }
 }
 
-/* Móvil: ocultar Tamaño, precio suelto y DISPONIBLE en el Hero */
-@media (max-width: 900px) {
-  .hero__size-box,
-  .hero__price-row,
-  .hero__stock-tag {
-    display: none !important;
-  }
-
-  .hero__title {
-    margin-bottom: 12px;
-  }
-
-  .hero__cta-row {
-    margin-bottom: 14px;
-  }
-}
-/* Tipografía elegante uniforme con Liberation Serif en toda la página estática */
+/* Tipografía elegante uniforme con Liberation Serif */
 body,
 h1, h2, h3, h4, h5, h6,
 p, a, span, li, label, strong, em,
 button, input, select, textarea,
 .site-header, .hero-section, .catalog-section,
 .education-section, .bestsellers-section, .reviews-section,
-.site-footer, .cart-drawer, .nuit-promo-card, .nsai-root {
+.site-footer, .cart-drawer, .nsai-root {
   font-family: 'Liberation Serif', Georgia, 'Times New Roman', serif !important;
 }
 
@@ -1914,4 +1940,179 @@ button, input, select, textarea,
   .nuit-chord-media img {
     max-height: 200px;
   }
+}
+
+/* Modal Promo Nuit - Estilo Editorial Negro y Oro */
+.nuit-promo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 5, 6, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.nuit-promo-backdrop.is-open {
+  display: flex;
+  animation: nuitFadeIn 0.28s ease-out;
+}
+
+.nuit-promo-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 28px 24px 24px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at top, rgba(212, 175, 55, 0.16), transparent 58%),
+    linear-gradient(165deg, #161513 0%, #0b0b0c 100%);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #f6f1e7;
+  text-align: center;
+  font-family: "Montserrat", system-ui, sans-serif;
+}
+
+.nuit-promo-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e5c46b;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.nuit-promo-close:hover {
+  background: rgba(212, 175, 55, 0.18);
+  transform: scale(1.05);
+}
+
+.nuit-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e5c46b;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+}
+
+.nuit-promo-title {
+  margin: 14px 0 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+}
+
+.nuit-promo-highlight {
+  margin: 12px 0 16px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.nuit-promo-deal {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(16px, 4.2vw, 20px);
+  font-weight: 700;
+  color: #f0cf75;
+  letter-spacing: 0.04em;
+}
+
+.nuit-promo-sub {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #c9c1b2;
+}
+
+.nuit-promo-sub s {
+  color: #8b8376;
+  margin-right: 4px;
+}
+
+.nuit-promo-perks {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  font-size: 12.5px;
+  color: #dfd8ca;
+}
+
+.nuit-promo-perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.nuit-promo-perks li span {
+  color: #e5c46b;
+  font-weight: 700;
+}
+
+.nuit-promo-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.nuit-promo-card .btn-pill-primary {
+  width: 100%;
+  min-height: 46px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f1d27a 0%, #c59b37 100%);
+  color: #111111;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(197, 155, 55, 0.28);
+}
+
+.nuit-promo-secondary {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: transparent;
+  color: #f6f1e7;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nuit-promo-secondary:hover {
+  background: rgba(212, 175, 55, 0.14);
+  color: #f0cf75;
+}
+
+@keyframes nuitFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }

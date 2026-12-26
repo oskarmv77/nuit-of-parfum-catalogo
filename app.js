@@ -87,6 +87,7 @@ const els = {
 
 let activeBgSlot = "A";
 let currentHeroVideoUrl = "";
+let catalogInitialized = false;
 
 function formatCOP(value) {
   const num = Number(value || 0);
@@ -384,8 +385,13 @@ function openChordModal(prod) {
     ? prod.presentaciones
     : [{ ml: "50 ml", precio: prod.precioBase }];
 
-  const visualSrc = prod.imagenAcordes || getProductImage(prod, false);
+  const fallbackImg = getProductImage(prod, false);
+  const visualSrc = prod.imagenAcordes || fallbackImg;
   if (imgEl) {
+    imgEl.onerror = () => {
+      imgEl.onerror = null;
+      imgEl.src = fallbackImg;
+    };
     imgEl.src = visualSrc;
     imgEl.alt = `Acordes de ${prod.nombre}`;
   }
@@ -865,6 +871,9 @@ function initHeroDepthOnScroll() {
 }
 
 async function initCatalog() {
+  if (catalogInitialized) return;
+  catalogInitialized = true;
+
   if (els.currentYear) {
     els.currentYear.textContent = String(new Date().getFullYear());
   }
@@ -898,9 +907,170 @@ async function initCatalog() {
 }
 
 (() => {
-  const PROMO_STORAGE_KEY = "nuit_combo_promo_seen_session";
+  function injectPromoStyles() {
+    if (document.getElementById("nuitPromoStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "nuitPromoStyles";
+    style.textContent = `
+      .nuit-promo-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(5, 5, 6, 0.84);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .nuit-promo-backdrop.is-open {
+        display: flex;
+        animation: nuitPromoFadeIn 0.28s ease-out;
+      }
+      .nuit-promo-card {
+        position: relative;
+        width: 100%;
+        max-width: 440px;
+        padding: 28px 24px 24px;
+        border-radius: 18px;
+        background:
+          radial-gradient(circle at top, rgba(212, 175, 55, 0.18), transparent 58%),
+          linear-gradient(165deg, #161513 0%, #0b0b0c 100%);
+        border: 1px solid rgba(212, 175, 55, 0.48);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        color: #f6f1e7;
+        text-align: center;
+        font-family: "Montserrat", system-ui, sans-serif;
+      }
+      .nuit-promo-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        background: rgba(255, 255, 255, 0.04);
+        color: #e5c46b;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+      .nuit-promo-close:hover {
+        background: rgba(212, 175, 55, 0.18);
+      }
+      .nuit-promo-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #e5c46b;
+        background: rgba(212, 175, 55, 0.12);
+        border: 1px solid rgba(212, 175, 55, 0.32);
+      }
+      .nuit-promo-title {
+        margin: 14px 0 6px;
+        font-family: "Cinzel", Georgia, serif;
+        font-size: clamp(22px, 5vw, 28px);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #ffffff;
+      }
+      .nuit-promo-highlight {
+        margin: 12px 0 16px;
+        padding: 14px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(212, 175, 55, 0.24);
+      }
+      .nuit-promo-deal {
+        display: block;
+        font-family: "Cinzel", Georgia, serif;
+        font-size: clamp(16px, 4.2vw, 20px);
+        font-weight: 700;
+        color: #f0cf75;
+        letter-spacing: 0.04em;
+      }
+      .nuit-promo-sub {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #c9c1b2;
+      }
+      .nuit-promo-sub s {
+        color: #8b8376;
+        margin-right: 4px;
+      }
+      .nuit-promo-perks {
+        list-style: none;
+        margin: 0 0 20px;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+        text-align: left;
+        font-size: 12.5px;
+        color: #dfd8ca;
+      }
+      .nuit-promo-perks li {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .nuit-promo-perks li span {
+        color: #e5c46b;
+        font-weight: 700;
+      }
+      .nuit-promo-actions {
+        display: grid;
+        gap: 10px;
+      }
+      .nuit-promo-card .btn-pill-primary {
+        width: 100%;
+        min-height: 46px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #f1d27a 0%, #c59b37 100%);
+        color: #111111;
+        font-weight: 700;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(197, 155, 55, 0.28);
+      }
+      .nuit-promo-secondary {
+        width: 100%;
+        min-height: 44px;
+        border-radius: 999px;
+        border: 1px solid rgba(212, 175, 55, 0.45);
+        background: transparent;
+        color: #f6f1e7;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .nuit-promo-secondary:hover {
+        background: rgba(212, 175, 55, 0.14);
+        color: #f0cf75;
+      }
+      @keyframes nuitPromoFadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    `;
+    document.head.appendChild(style);
+  }
 
   function buildPromoModal() {
+    injectPromoStyles();
     if (document.getElementById("nuitComboPromoBackdrop")) return;
 
     const backdrop = document.createElement("div");
@@ -913,23 +1083,23 @@ async function initCatalog() {
     backdrop.innerHTML = `
       <div class="nuit-promo-card">
         <button type="button" class="nuit-promo-close" id="nuitPromoCloseBtn" aria-label="Cerrar anuncio">✕</button>
-        <div class="nuit-promo-badge">✦ Promoción Especial · Combos</div>
-        <h2 class="nuit-promo-title" id="nuitPromoTitle">Colección en Combo</h2>
+        <div class="nuit-promo-badge">✦ Oferta Relámpago · Cupos Limitados</div>
+        <h2 class="nuit-promo-title" id="nuitPromoTitle">Combo Nuit</h2>
         <div class="nuit-promo-highlight">
-          <span class="nuit-promo-deal">3 PERFUMES DE 50 ML × $ 90.000</span>
-          <span class="nuit-promo-sub"><s>$ 105.000</s> Ahorra $ 15.000 ($ 30.000 c/u)</span>
+          <span class="nuit-promo-deal">3 × $ 90.000</span>
+          <span class="nuit-promo-sub">Antes <s>$ 105.000</s> · Ahorras $ 15.000 ($ 30.000 c/u)</span>
         </div>
         <ul class="nuit-promo-perks">
-          <li><span>✓</span> Combínalos como quieras: Diseñador, Árabes o Nicho</li>
-          <li><span>✓</span> Ideales para uso diario, regalo o emprender</li>
-          <li><span>✓</span> Sujeto a fragancias disponibles en catálogo</li>
+          <li><span>✓</span> Mezcla Diseñador, Árabes y Nicho a tu gusto</li>
+          <li><span>✓</span> Alta fijación · Ideal para regalo o reventa</li>
+          <li><span>✓</span> Envío y confirmación directa por WhatsApp</li>
         </ul>
         <div class="nuit-promo-actions">
-          <button type="button" class="btn-pill-primary btn-full" id="nuitPromoCatalogBtn">
-            Elegir mis 3 perfumes en el catálogo
+          <button type="button" class="btn-pill-primary" id="nuitPromoWaBtn">
+            Apartar mi combo por WhatsApp
           </button>
-          <button type="button" class="nuit-promo-secondary" id="nuitPromoWaBtn">
-            Pedir combo de 3 × $ 90.000 por WhatsApp
+          <button type="button" class="nuit-promo-secondary" id="nuitPromoCatalogBtn">
+            Explorar fragancias primero
           </button>
         </div>
       </div>
@@ -939,14 +1109,13 @@ async function initCatalog() {
 
     const closeModal = () => {
       backdrop.classList.remove("is-open");
-      try {
-        sessionStorage.setItem(PROMO_STORAGE_KEY, "1");
-      } catch (_) {}
     };
 
     const openModal = () => {
       backdrop.classList.add("is-open");
     };
+
+    window.openNuitComboPromo = openModal;
 
     document.getElementById("nuitPromoCloseBtn")?.addEventListener("click", closeModal);
     backdrop.addEventListener("click", (e) => {
@@ -959,38 +1128,29 @@ async function initCatalog() {
       }
     });
 
+    document.getElementById("nuitPromoWaBtn")?.addEventListener("click", () => {
+      const text = encodeURIComponent(
+        `Hola *${BRAND_NAME}*, quiero aprovechar la promoción *Trío Signature (3 x $ 90.000)*. ¿Me ayudas a elegir las fragancias?`
+      );
+      closeModal();
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener,noreferrer");
+    });
+
     document.getElementById("nuitPromoCatalogBtn")?.addEventListener("click", () => {
       closeModal();
       document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
     });
 
-    document.getElementById("nuitPromoWaBtn")?.addEventListener("click", () => {
-      const phone = typeof WHATSAPP_NUMBER !== "undefined" ? WHATSAPP_NUMBER : "573154260543";
-      const brand = typeof BRAND_NAME !== "undefined" ? BRAND_NAME : "NUIT PERFUMERÍA";
-      const text = encodeURIComponent(
-        `Hola *${brand}*, quiero aprovechar la promoción de *3 perfumes de 50 ml por $ 90.000*. ¿Me ayudas a elegir las fragancias?`
-      );
-      closeModal();
-      window.open(`https://wa.me/${phone}?text=${text}`, "_blank", "noopener,noreferrer");
-    });
-
-    let alreadyShown = false;
-    try {
-      alreadyShown = sessionStorage.getItem(PROMO_STORAGE_KEY) === "1";
-    } catch (_) {}
-
-    if (!alreadyShown) {
-      window.setTimeout(openModal, 700);
-    }
-
-    window.openNuitComboPromo = openModal;
+    window.setTimeout(openModal, 700);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", buildPromoModal);
+    document.addEventListener("DOMContentLoaded", () => {
+      initCatalog();
+      buildPromoModal();
+    });
   } else {
+    initCatalog();
     buildPromoModal();
   }
 })();
-
-initCatalog();
